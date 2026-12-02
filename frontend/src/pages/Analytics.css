@@ -1,0 +1,26 @@
+.analytics-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.analytics-chart { min-height: 260px; }
+.analytics-bars { height: 190px; display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; align-items: end; }
+.analytics-bars > div { height: 176px; display: grid; grid-template-rows: 28px 1fr 22px; align-items: end; text-align: center; }
+.analytics-bars strong { font-size: 9px; }
+.analytics-bars i { width: 100%; align-self: end; background: #cdecc4; border-radius: 3px 3px 0 0; }
+.analytics-bars .current i { background: #7950c9; }
+.analytics-bars .current strong { color: #7950c9; }
+.analytics-bars span { color: #858c87; font-size: 8px; }
+.analytics-status-panel { min-height: 260px; }
+.order-status-list { display: grid; gap: 13px; margin: 8px 0 16px; }
+.order-status-item > span { display: flex; justify-content: space-between; font-size: 9px; }
+.order-status-item i { display: block; height: 7px; margin-top: 6px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.75); }
+.order-status-item i b { display: block; height: 100%; border-radius: inherit; background: #7950c9; }
+.order-status-item .shipped { background: #548268; }
+.order-status-item .delivered { background: #86ad6a; }
+.order-status-item .cancelled { background: #b65d7e; }
+.insight { margin-top: 14px; min-height: 72px; border-radius: 7px; }
+.insight h3 { margin: 0 0 8px; font-size: 12px; }
+.insight p { margin: 0; font-size: 9px; line-height: 1.5; }
+.analytics-best { margin-top: 12px; }
+.analytics-best .table-row { grid-template-columns: 2fr 1fr 1fr; }
+
+@media (max-width: 900px) {
+  .analytics-layout { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,180 @@
+import { useMemo, useState } from "react";
+import CrudDialog from "../components/CrudDialog.jsx";
+import { Metric, Panel } from "../components/DashboardParts.jsx";
+import { useCrudResource } from "../hooks/useCrudResource.js";
+import "../components/Crud.css";
+import "./Orders.css";
+
+const statuses = ["Processing", "Shipped", "Delivered", "Cancelled"];
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+function Orders() {
+  const {
+    items: orders,
+    loading,
+    error,
+    setError,
+    create,
+    update,
+    remove,
+  } = useCrudResource("/api/orders");
+  const { items: customers, loading: customersLoading, error: customersError } =
+    useCrudResource("/api/customers");
+  const { items: products, loading: productsLoading, error: productsError } =
+    useCrudResource("/api/products");
+  const [dialogOrder, setDialogOrder] = useState(undefined);
+  const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const orderFields = useMemo(
+    () => [
+      {
+        name: "customer",
+        label: "Customer",
+        type: "select",
+        options: customers.map((customer) => ({
+          value: customer._id,
+          label: customer.fullName,
+        })),
+      },
+      {
+        name: "product",
+        label: "Product",
+        type: "select",
+        options: products.map((product) => ({
+          value: product._id,
+          label: `${product.name} (${currency.format(product.price)})`,
+        })),
+      },
+      { name: "quantity", label: "Quantity", type: "number", min: 1, step: "1", defaultValue: 1 },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        options: statuses.map((status) => ({ value: status, label: status })),
+        defaultValue: "Processing",
+      },
+    ],
+    [customers, products]
+  );
+  const visibleOrders = useMemo(
+    () =>
+      orders.filter((order) =>
+        `${order._id} ${order.customer?.fullName || ""} ${order.product?.name || ""} ${order.status}`
+          .toLowerCase()
+          .includes(search.toLowerCase())
+      ),
+    [orders, search]
+  );
+  const requestError = error || customersError || productsError;
+  const totalRevenue = orders.reduce(
+    (sum, order) => sum + (order.status === "Cancelled" ? 0 : order.total),
+    0
+  );
+  const countByStatus = (status) => orders.filter((order) => order.status === status).length;
+  const dependenciesReady = customers.length > 0 && products.length > 0;
+  const dependenciesLoading = customersLoading || productsLoading;
+
+  async function saveOrder(values) {
+    setSaving(true);
+    setError("");
+    try {
+      if (dialogOrder) await update(dialogOrder._id, values);
+      else await create(values);
+      setDialogOrder(undefined);
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteOrder(order) {
+    if (!window.confirm("Delete this order? This action cannot be undone.")) return;
+    setError("");
+    try {
+      await remove(order._id);
+    } catch (deleteError) {
+      setError(deleteError.message);
+    }
+  }
+
+  return (
+    <div className="page">
+      <div className="page-title">
+        <div>
+          <h1>Every order, in order.</h1>
+          <p>Track purchases and fulfillment.</p>
+        </div>
+        <button
+          className="small-button"
+          onClick={() => setDialogOrder(null)}
+          disabled={!dependenciesReady || dependenciesLoading}
+          title={!dependenciesReady ? "Add a customer and product before creating an order." : ""}
+        >
+          Create order
+        </button>
+      </div>
+      <section className="metric-grid">
+        <Metric label="All orders" value={orders.length} caption="Saved orders" />
+        <Metric label="Processing" value={countByStatus("Processing")} caption="Ready to prepare" />
+        <Metric label="Shipped" value={countByStatus("Shipped")} caption="In transit" />
+        <Metric label="Revenue" value={currency.format(totalRevenue)} caption="Excludes cancelled orders" />
+      </section>
+      {requestError && <p className="crud-message error" role="alert">{requestError}</p>}
+      {!dependenciesLoading && !dependenciesReady && !customersError && !productsError && (
+        <p className="crud-message">Add at least one customer and one product before creating an order.</p>
+      )}
+      <Panel title="Order directory" className="catalog orders-directory">
+        <div className="catalog-tools crud-toolbar">
+          <span>Orders ({orders.length})</span>
+          <input
+            aria-label="Search orders"
+            placeholder="Search order, customer, or product"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <div className="crud-table-wrap">
+          <div className="table">
+            <div className="table-row table-head">
+              <b>Order</b><b>Customer</b><b>Product</b><b>Date</b><b>Total</b><b>Status</b><b>Actions</b>
+            </div>
+            {visibleOrders.map((order) => (
+              <div className="table-row" key={order._id}>
+                <span>#{order._id.slice(-6).toUpperCase()}</span>
+                <span>{order.customer?.fullName || "Unavailable"}</span>
+                <span>{order.product?.name || "Unavailable"} × {order.quantity}</span>
+                <span>{new Date(order.createdAt).toLocaleDateString()}</span>
+                <span>{currency.format(order.total)}</span>
+                <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
+                <span className="crud-row-actions">
+                  <button onClick={() => setDialogOrder(order)}>Edit</button>
+                  <button className="delete" onClick={() => deleteOrder(order)}>Delete</button>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {loading && <p className="crud-empty">Loading orders…</p>}
+        {!loading && visibleOrders.length === 0 && (
+          <p className="crud-empty">
+            {search ? "No orders match your search." : "No orders yet. Create one to get started."}
+          </p>
+        )}
+      </Panel>
+      {dialogOrder !== undefined && (
+        <CrudDialog
+          title={dialogOrder ? "Edit order" : "Create order"}
+          fields={orderFields}
+          initialValue={dialogOrder}
+          onSave={saveOrder}
+          onClose={() => setDialogOrder(undefined)}
+          saving={saving}
+        />
+      )}
+    </div>
+  );
+}
+
+export default Orders;

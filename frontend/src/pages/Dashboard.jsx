@@ -1,0 +1,123 @@
+import { Metric, Panel } from "../components/DashboardParts.jsx";
+import { useCrudResource } from "../hooks/useCrudResource.js";
+import {
+  currency,
+  getMonthRange,
+  getMonthRevenueBuckets,
+  ordersBetween,
+  revenueForOrders,
+} from "../utils/storeMetrics.js";
+import "./Dashboard.css";
+
+function percentageChange(current, previous) {
+  if (previous === 0) return current > 0 ? "New" : "0%";
+  const percent = ((current - previous) / previous) * 100;
+  return `${percent > 0 ? "+" : ""}${percent.toFixed(1)}%`;
+}
+
+function Dashboard({ onNavigate }) {
+  const { items: orders, loading: ordersLoading, error: ordersError } = useCrudResource("/api/orders");
+  const { items: customers, loading: customersLoading, error: customersError } = useCrudResource("/api/customers");
+  const { items: products, loading: productsLoading, error: productsError } = useCrudResource("/api/products");
+  const now = new Date();
+  const { start: monthStart, end: nextMonthStart, previousStart } = getMonthRange(now);
+  const currentMonthOrders = ordersBetween(orders, monthStart, nextMonthStart);
+  const previousMonthOrders = ordersBetween(orders, previousStart, monthStart);
+  const currentRevenue = revenueForOrders(currentMonthOrders);
+  const previousRevenue = revenueForOrders(previousMonthOrders);
+  const newCustomers = customers.filter((customer) => {
+    const createdAt = new Date(customer.createdAt);
+    return createdAt >= monthStart && createdAt < nextMonthStart;
+  }).length;
+  const lowStockProducts = products
+    .filter((product) => product.stock <= 5)
+    .sort((first, second) => first.stock - second.stock)
+    .slice(0, 3);
+  const unitsInStock = products.reduce((sum, product) => sum + product.stock, 0);
+  const recentOrders = [...orders]
+    .sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt))
+    .slice(0, 3);
+  const weeks = getMonthRevenueBuckets(orders, now);
+  const maxWeeklyRevenue = Math.max(...weeks.map((week) => week.amount), 1);
+  const loading = ordersLoading || customersLoading || productsLoading;
+  const error = ordersError || customersError || productsError;
+  const monthName = new Intl.DateTimeFormat("en-US", { month: "long" }).format(now);
+
+  return (
+    <div className="page">
+      <div className="page-title">
+        <div>
+          <h1>Your business at a glance.</h1>
+          <p>Dashboard / {monthName} 1–{now.getDate()}, {now.getFullYear()}</p>
+        </div>
+        <button className="small-button" onClick={() => onNavigate("Analytics")}>View report</button>
+      </div>
+      {error && <p className="crud-message error" role="alert">{error}</p>}
+      {loading && <p className="crud-message">Loading your store data…</p>}
+      <section className="metric-grid">
+        <Metric
+          label="Revenue this month"
+          value={currency.format(currentRevenue)}
+          change={percentageChange(currentRevenue, previousRevenue)}
+          caption="vs. last month"
+        />
+        <Metric
+          label="Orders this month"
+          value={currentMonthOrders.length}
+          caption={`${currentMonthOrders.filter((order) => order.status === "Processing").length} processing`}
+        />
+        <Metric label="New customers" value={newCustomers} caption={`${customers.length} total customers`} />
+        <Metric label="Units in stock" value={unitsInStock} caption={`Across ${products.length} products`} />
+      </section>
+      <section className="dashboard-layout">
+        <Panel title="Revenue overview" caption={`${monthName} sales by period`} className="revenue">
+          <div className="week-chart">
+            {weeks.map((week) => (
+              <div className={`week-column${week.isCurrent ? " current" : ""}`} key={week.label}>
+                <strong>{currency.format(week.amount)}</strong>
+                <div className="week-track">
+                  <i style={{ height: week.amount ? `${Math.max(7, (week.amount / maxWeeklyRevenue) * 100)}%` : "0%" }} />
+                </div>
+                <span>{week.label}</span>
+              </div>
+            ))}
+          </div>
+        </Panel>
+        <Panel
+          title="Keep your next sale ready."
+          caption={`${lowStockProducts.length} low-stock products`}
+          className="spotlight"
+        >
+          {lowStockProducts.length ? (
+            <div className="stock-list">
+              {lowStockProducts.map((product) => (
+                <span key={product._id}><b>{product.name}</b><b>{product.stock} left</b></span>
+              ))}
+            </div>
+          ) : <p>No low-stock products right now.</p>}
+          <button className="panel-link" onClick={() => onNavigate("Products")}>Review inventory</button>
+        </Panel>
+      </section>
+      <section className="bottom-grid">
+        <Panel title="Recent orders" caption={`${recentOrders.length} most recent`}>
+          {recentOrders.length ? (
+            <div className="table">
+              <div className="table-row table-head"><b>Order</b><b>Customer</b><b>Product</b><b>Total</b><b>Status</b></div>
+              {recentOrders.map((order) => (
+                <div className="table-row" key={order._id}>
+                  <span>#{order._id.slice(-6).toUpperCase()}</span>
+                  <span>{order.customer?.fullName || "Unavailable"}</span>
+                  <span>{order.product?.name || "Unavailable"} · {order.quantity} unit(s)</span>
+                  <span>{currency.format(order.total)}</span>
+                  <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
+                </div>
+              ))}
+            </div>
+          ) : <p className="crud-empty">Your saved orders will appear here.</p>}
+        </Panel>
+      </section>
+    </div>
+  );
+}
+
+export default Dashboard;
