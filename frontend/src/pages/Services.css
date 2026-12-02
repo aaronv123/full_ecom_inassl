@@ -1,0 +1,174 @@
+.services-page {
+  width: min(100%, 1380px);
+  min-height: calc(100vh - 56px);
+  margin: 0 auto;
+  padding: 32px 34px 48px;
+  color: #f0f5f1;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(20, 85, 37, .16), transparent 55%),
+    #020704;
+}
+
+.services-heading { margin-bottom: 22px; }
+.services-eyebrow {
+  margin: 0 0 7px;
+  color: #8be69a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.services-heading h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -.8px;
+}
+.services-heading > p:last-child {
+  margin: 0;
+  color: #c0ccc3;
+  font-size: 12px;
+}
+
+.service-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.service-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #2a3d30;
+  border-radius: 9px;
+  background: #07110b;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
+}
+.service-art {
+  height: 190px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid #26392b;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(69, 202, 97, .2), transparent 60%),
+    linear-gradient(140deg, #102018, #050b07 74%);
+}
+.service-art-cleaning {
+  background:
+    radial-gradient(ellipse at 66% 15%, rgba(116, 72, 131, .35), transparent 43%),
+    radial-gradient(ellipse at 50% 85%, rgba(54, 166, 83, .19), transparent 60%),
+    #08100b;
+}
+.service-art-upgrade {
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(106, 122, 132, .2), transparent 45%),
+    radial-gradient(ellipse at 42% 85%, rgba(58, 184, 86, .18), transparent 58%),
+    #070d09;
+}
+.service-art svg {
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  fill: rgba(31, 74, 46, .34);
+  stroke: #8ce3a0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 5px 12px rgba(62, 255, 104, .16));
+}
+.service-art-cleaning svg { stroke: #b7c8bb; }
+.service-art-upgrade svg { stroke: #9dcfa8; }
+.service-card-content { padding: 14px; }
+.service-card-content h2 { margin: 0 0 5px; font-size: 15px; }
+.service-card-content p {
+  min-height: 34px;
+  margin: 0 0 13px;
+  color: #c5d0c7;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.service-card-content button {
+  min-height: 34px;
+  border: 1px solid #3b5a43;
+  border-radius: 18px;
+  background: #16301e;
+  color: #f0f5f1;
+  padding: 0 14px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.service-card-content button:hover {
+  border-color: #62c975;
+  background: #1c3b26;
+}
+.service-notice {
+  margin: 12px 0 0;
+  border: 1px solid #35543d;
+  border-radius: 6px;
+  background: #0c1a10;
+  color: #b9efc2;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+
+.service-tips-section,
+.service-reviews-section {
+  margin-top: 30px;
+  border: 1px solid #293b2e;
+  border-radius: 8px;
+  background: rgba(4, 10, 6, .9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  padding: 16px;
+}
+.service-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.service-section-heading h2 { margin: 0 0 5px; font-size: 17px; }
+.service-section-heading p { margin: 0; color: #bbc8be; font-size: 11px; }
+.service-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.service-tip-card {
+  border: 1px solid #26382b;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #0b160e, #050a07);
+  padding: 13px;
+}
+.service-tip-card > span {
+  color: #8be69a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.service-tip-card h3 { margin: 8px 0 5px; font-size: 12px; }
+.service-tip-card p { margin: 0; color: #bbc8be; font-size: 10px; line-height: 1.5; }
+.service-reviews-empty {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px dashed #314636;
+  border-radius: 6px;
+  background: #07100a;
+  padding: 14px;
+}
+.service-reviews-empty span { color: #83d991; font-size: 20px; }
+.service-reviews-empty p { margin: 0; color: #c3cec5; font-size: 11px; }
+
+@media (max-width: 800px) {
+  .services-page { padding: 26px 18px 38px; }
+  .service-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-tips-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .services-page { padding: 22px 12px 30px; }
+  .service-card-grid { grid-template-columns: 1fr; }
+  .service-art { height: 175px; }
+  .service-section-heading h2 { font-size: 15px; }
+}

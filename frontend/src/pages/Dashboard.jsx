@@ -95,7 +95,7 @@ function Dashboard({ onNavigate }) {
               ))}
             </div>
           ) : <p>No low-stock products right now.</p>}
-          <button className="panel-link" onClick={() => onNavigate("Products")}>Review inventory</button>
+          <button className="panel-link" onClick={() => onNavigate("Inventory")}>Review inventory</button>
         </Panel>
       </section>
       <section className="bottom-grid">

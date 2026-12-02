@@ -31,7 +31,6 @@ function Register({ onNavigate }) {
           body: JSON.stringify({
             fullName: formData.get("fullName").trim(),
             email: formData.get("email").trim(),
-            storeName: formData.get("storeName").trim(),
             password,
           }),
         }
@@ -58,7 +57,7 @@ function Register({ onNavigate }) {
           <div className="signin-welcome-copy">
             <span className="signin-eyebrow">Your seller workspace</span>
             <h1>Make room for what&apos;s next.</h1>
-            <p>Create your Shopbyte account and bring your store into one workspace.</p>
+            <p>Create your Shopbyte account and bring your business into one workspace.</p>
           </div>
           <div className="signin-note">
             <span className="signin-note-dot" />
@@ -70,7 +69,7 @@ function Register({ onNavigate }) {
           <div className="signin-form-heading">
             <span className="signin-eyebrow">Get started</span>
             <h2 id="register-title">Create your account</h2>
-            <p>Add your personal and store details to get started.</p>
+            <p>Add your personal details to get started.</p>
           </div>
 
           {created ? (
@@ -105,17 +104,6 @@ function Register({ onNavigate }) {
                 placeholder="you@company.com"
                 autoComplete="email"
                 maxLength={254}
-                required
-              />
-
-              <label htmlFor="register-store">Store name</label>
-              <input
-                id="register-store"
-                name="storeName"
-                type="text"
-                placeholder="Enter your store name"
-                autoComplete="organization"
-                maxLength={100}
                 required
               />
 

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Header from "./Header.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Products from "./pages/Products.jsx";
+import Inventory from "./pages/Inventory.jsx";
+import Services from "./pages/Services.jsx";
 import Customers from "./pages/Customers.jsx";
 import Analytics from "./pages/Analytics.jsx";
 import Orders from "./pages/Orders.jsx";
@@ -95,6 +97,8 @@ function App() {
     const protectedPages = [
       "Dashboard",
       "Products",
+      "Inventory",
+      "Services",
       "Customers",
       "Analytics",
       "Orders",
@@ -162,6 +166,8 @@ function App() {
         {sessionError && <p className="signin-error" role="alert">{sessionError}</p>}
         {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
         {active === "Products" && <Products />}
+        {active === "Inventory" && <Inventory />}
+        {active === "Services" && <Services />}
         {active === "Customers" && <Customers />}
         {active === "Analytics" && <Analytics />}
         {active === "Orders" && <Orders />}

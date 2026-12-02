@@ -1,18 +1,19 @@
 .top-nav {
-  height: 66px;
+  height: 56px;
   display: grid;
-  grid-template-columns: 170px 1fr 170px;
+  grid-template-columns: 150px 1fr 150px;
   align-items: center;
-  padding: 0 34px;
-  background: #fff;
-  border-bottom: 1px solid #eaede7;
+  padding: 0 28px;
+  background: #020604;
+  border-bottom: 1px solid #18251c;
 }
 .logo { display: flex; align-items: center; }
 .logo img {
   display: block;
-  width: 230px;
-  height: 52px;
-  object-fit: cover;
+  width: 64px;
+  height: 32px;
+  filter: brightness(0) invert(1);
+  object-fit: contain;
   object-position: center;
 }
 .top-nav nav { display: flex; justify-content: center; align-items: center; gap: 30px; height: 100%; }
@@ -20,11 +21,11 @@
   height: 100%;
   border: 0;
   background: transparent;
-  color: #606560;
+  color: #d3dad4;
   font-size: 12px;
   position: relative;
 }
-.top-nav nav button.active { color: #914bed; }
+.top-nav nav button.active { color: #7ce58d; }
 .top-nav nav button.active::after {
   content: "";
   position: absolute;
@@ -32,13 +33,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #914bed;
+  background: #7ce58d;
 }
 .account-menu { position: relative; justify-self: end; display: flex; align-items: center; gap: 9px; }
-.account-name { max-width: 115px; overflow: hidden; color: #454b46; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.account { width: 37px; height: 37px; border: 1px solid #dde1da; border-radius: 50%; background: #dad9d9; display: grid; place-items: center; }
-.account span { width: 15px; height: 15px; border: 1.5px solid #ada2a2; border-radius: 50%; position: relative; }
-.account span::after { content: ""; width: 21px; height: 11px; border: 1.5px solid #ada2a2; border-top: 0; border-radius: 10px 10px 5px 5px; position: absolute; bottom: -10px; left: -5px; }
+.account-name { display: none; }
+.account { width: 32px; height: 32px; border: 1px solid #33443a; border-radius: 50%; background: #0a120d; display: grid; place-items: center; }
+.account span { width: 15px; height: 15px; border: 1.5px solid #84988a; border-radius: 50%; position: relative; }
+.account span::after { content: ""; width: 21px; height: 11px; border: 1.5px solid #84988a; border-top: 0; border-radius: 10px 10px 5px 5px; position: absolute; bottom: -10px; left: -5px; }
 .account-dropdown {
   position: absolute;
   z-index: 10;
@@ -46,9 +47,9 @@
   right: 0;
   width: 180px;
   padding: 6px;
-  border: 1px solid #e7eae4;
+  border: 1px solid #26352b;
   border-radius: 8px;
-  background: #fff;
+  background: #07100a;
   box-shadow: 0 12px 30px rgba(38, 41, 39, .12);
 }
 .account-dropdown button {
@@ -57,25 +58,24 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #3e433f;
+  color: #e5ebe6;
   padding: 0 10px;
   text-align: left;
   font-size: 11px;
 }
-.account-dropdown button:hover { background: #f5f6f3; }
-.account-dropdown .account-logout { color: #a33e3e; }
-.account-divider { display: block; height: 1px; margin: 4px 2px; background: #eaede7; }
+.account-dropdown button:hover { background: #122017; }
+.account-dropdown .account-logout { color: #ef9999; }
+.account-divider { display: block; height: 1px; margin: 4px 2px; background: #26352b; }
 
 @media (max-width: 900px) {
-  .top-nav { grid-template-columns: 110px 1fr 160px; padding: 0 16px; }
+  .top-nav { grid-template-columns: 76px 1fr 54px; padding: 0 16px; }
   .top-nav nav { gap: 12px; }
 }
 
 @media (max-width: 620px) {
-  .top-nav { height: 58px; grid-template-columns: 92px 1fr 112px; }
-  .logo img { width: 88px; height: 24px; }
+  .top-nav { height: 58px; grid-template-columns: 64px 1fr 42px; }
+  .logo img { width: 58px; height: 28px; }
   .top-nav nav { justify-content: flex-start; overflow-x: auto; gap: 16px; }
   .top-nav nav button { flex: 0 0 auto; font-size: 10px; }
   .account { width: 32px; height: 32px; }
-  .account-name { max-width: 68px; font-size: 9px; }
 }
