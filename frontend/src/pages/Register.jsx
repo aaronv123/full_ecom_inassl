@@ -30,6 +30,7 @@ function Register({ onNavigate }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             fullName: formData.get("fullName").trim(),
+            storeName: formData.get("storeName").trim(),
             email: formData.get("email").trim(),
             password,
           }),
@@ -69,7 +70,7 @@ function Register({ onNavigate }) {
           <div className="signin-form-heading">
             <span className="signin-eyebrow">Get started</span>
             <h2 id="register-title">Create your account</h2>
-            <p>Add your personal details to get started.</p>
+            <p>Add your personal and store details to get started.</p>
           </div>
 
           {created ? (
@@ -92,6 +93,17 @@ function Register({ onNavigate }) {
                 type="text"
                 placeholder="Enter your name"
                 autoComplete="name"
+                maxLength={100}
+                required
+              />
+
+              <label htmlFor="register-store">Store name</label>
+              <input
+                id="register-store"
+                name="storeName"
+                type="text"
+                placeholder="Enter your store name"
+                autoComplete="organization"
                 maxLength={100}
                 required
               />
