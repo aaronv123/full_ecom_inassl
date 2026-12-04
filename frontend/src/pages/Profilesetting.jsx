@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
 import "./profilesetting.css";
 
-const emptyProfile = { fullName: "", email: "", storeName: "", role: "Store administrator" };
+const emptyProfile = { fullName: "", email: "", role: "Store administrator" };
 
 function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
   const [profile, setProfile] = useState(emptyProfile);
@@ -54,7 +54,6 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
         body: {
           fullName: profile.fullName,
           email: profile.email,
-          storeName: profile.storeName,
         },
       });
       setProfile(updatedProfile);
@@ -89,7 +88,7 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
       <div className="page-title">
         <div>
           <h1>Profile settings</h1>
-          <p>Manage your personal and store information.</p>
+          <p>Manage your personal information.</p>
         </div>
       </div>
 
@@ -128,20 +127,6 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
               autoComplete="email"
               maxLength={254}
               value={profile.email}
-              onChange={handleChange}
-              disabled={loading || saving}
-              required
-            />
-          </label>
-          <label>
-            Store name
-            <input
-              name="storeName"
-              type="text"
-              placeholder="Enter your store name"
-              autoComplete="organization"
-              maxLength={100}
-              value={profile.storeName}
               onChange={handleChange}
               disabled={loading || saving}
               required

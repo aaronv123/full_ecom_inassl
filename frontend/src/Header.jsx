@@ -3,7 +3,7 @@ import { useState } from "react";
 import "./Header.css";
 import shopbyteLogo from "./assets/shopbytelogo.svg";
 
-const navItems = ["Home", "Dashboard", "Products", "Customers", "Analytics", "Orders"];
+const navItems = ["Home", "Dashboard", "Products", "Services", "Customers", "Analytics", "Orders"];
 
 function Header({ active, onNavigate, user }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -44,6 +44,10 @@ function Header({ active, onNavigate, user }) {
         </button>
         {accountMenuOpen && (
           <div className="account-dropdown" id="account-dropdown">
+            <button onClick={() => navigateFromAccountMenu("Inventory")}>
+              Manage inventory
+            </button>
+            <span className="account-divider" />
             <button onClick={() => navigateFromAccountMenu("Profile")}>
               Profile settings
             </button>
