@@ -54,11 +54,11 @@ function Home({ onNavigate, user }) {
     <div className="home-page">
       <section className="home-hero">
         <div className="home-copy">
-          <p className="home-kicker">Your seller workspace</p>
-          <h1>Your store, at<br />your fingertips.</h1>
+          <p className="home-kicker">The laptop business workspace</p>
+          <h1>Your laptop business,<br />all in one place.</h1>
           <p className="home-description">
-            Manage your products, inventory, customers, and orders from one
-            place. Everything you need to keep your laptop business moving.
+            Manage products, track inventory, and keep orders and customers
+            moving—all from one simple workspace.
           </p>
           <button className="home-button" onClick={() => onNavigate("Dashboard")}>Open dashboard</button>
         </div>

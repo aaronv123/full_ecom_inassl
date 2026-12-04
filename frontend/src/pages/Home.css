@@ -123,10 +123,10 @@
 .seller-snapshot small { margin: 0; padding: 0; background: transparent; color: rgba(255,255,255,.78); font-size: 9px; }
 .home-laptop-photo {
   position: absolute;
-  right: 1%;
-  bottom: -200px;
-  width: min(95%, 1440px);
-  height: 1000px;
+  right: 2%;
+  bottom: 72px;
+  width: min(96%, 520px);
+  height: 44%;
   object-fit: contain;
 }
 .home-product-button {
@@ -322,7 +322,7 @@
   .home-product { min-height: 390px; margin: 12px; }
   .home-product-copy { padding: 24px; }
   .home-product-copy h2 { font-size: 19px; }
-  .home-laptop-photo { right: -24px; bottom: 52px; width: 270px; height: 150px; }
+  .home-laptop-photo { right: 2%; bottom: 58px; width: 96%; height: 180px; }
   .home-product-button { left: 24px; bottom: 20px; }
   .home-about { padding: 30px 2px 20px; }
   .home-about-intro h2 { font-size: 23px; }
