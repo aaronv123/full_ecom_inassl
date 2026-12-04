@@ -10,6 +10,7 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [confirmChangesOpen, setConfirmChangesOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
@@ -45,8 +46,13 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setSaving(true);
+    setError("");
     setMessage("");
+    setConfirmChangesOpen(true);
+  }
+
+  async function saveProfileChanges() {
+    setSaving(true);
     setError("");
     try {
       const updatedProfile = await apiRequest("/api/users/me", {
@@ -54,11 +60,13 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
         body: {
           fullName: profile.fullName,
           email: profile.email,
+          ...(profile.role !== "Customer" ? { storeName: profile.storeName } : {}),
         },
       });
       setProfile(updatedProfile);
       onProfileUpdated(updatedProfile);
       setMessage("Your profile has been updated.");
+      setConfirmChangesOpen(false);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -105,11 +113,11 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
 
         <form className="profile-settings-form" onSubmit={handleSubmit}>
           <label>
-            Full name
+            {profile.role === "Customer" ? "Full name" : "Admin user"}
             <input
               name="fullName"
               type="text"
-              placeholder="Enter your name"
+              placeholder={profile.role === "Customer" ? "Enter your name" : "Enter admin user name"}
               autoComplete="name"
               maxLength={100}
               value={profile.fullName}
@@ -118,6 +126,22 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
               required
             />
           </label>
+          {profile.role !== "Customer" && (
+            <label>
+              Store name
+              <input
+                name="storeName"
+                type="text"
+                placeholder="Enter your store name"
+                autoComplete="organization"
+                maxLength={100}
+                value={profile.storeName || ""}
+                onChange={handleChange}
+                disabled={loading || saving}
+                required
+              />
+            </label>
+          )}
           <label>
             Email address
             <input
@@ -148,7 +172,7 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
         <section className="profile-danger-zone" aria-labelledby="delete-account-heading">
           <div>
             <h2 id="delete-account-heading">Delete account</h2>
-            <p>Delete your account and its products, customers, orders, and sessions permanently.</p>
+            <p>This action cannot be undone. You will need your password and must type DELETE to confirm.</p>
           </div>
           <button
             className="profile-delete-button"
@@ -162,6 +186,55 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
           </button>
         </section>
       </section>
+
+      {confirmChangesOpen && (
+        <div className="profile-confirm-backdrop" role="presentation">
+          <section
+            className="profile-confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-profile-title"
+          >
+            <h2 id="confirm-profile-title">Confirm profile changes</h2>
+            <p>Save these updated account details?</p>
+            <dl className="profile-change-summary">
+              <div>
+                <dt>{profile.role === "Customer" ? "Full name" : "Admin user"}</dt>
+                <dd>{profile.fullName}</dd>
+              </div>
+              {profile.role !== "Customer" && (
+                <div>
+                  <dt>Store name</dt>
+                  <dd>{profile.storeName}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Email address</dt>
+                <dd>{profile.email}</dd>
+              </div>
+            </dl>
+            {error && <p className="profile-settings-message error" role="alert">{error}</p>}
+            <div className="profile-delete-actions">
+              <button
+                type="button"
+                className="profile-cancel-delete"
+                onClick={() => setConfirmChangesOpen(false)}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="profile-save-button"
+                onClick={saveProfileChanges}
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Confirm changes"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {deleteOpen && (
         <div className="profile-delete-backdrop" role="presentation">

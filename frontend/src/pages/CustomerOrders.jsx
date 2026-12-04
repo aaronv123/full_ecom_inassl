@@ -1,0 +1,119 @@
+import { useEffect, useState } from "react";
+import { apiRequest } from "../api.js";
+import "./CustomerCommerce.css";
+
+const currency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+function CustomerOrders() {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [confirmingOrderId, setConfirmingOrderId] = useState("");
+
+  async function confirmDelivery(orderId) {
+    setConfirmingOrderId(orderId);
+    setError("");
+    try {
+      const updatedOrder = await apiRequest(
+        `/api/orders/${orderId}/confirm-delivery`,
+        { method: "PATCH" }
+      );
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order._id === updatedOrder._id ? updatedOrder : order
+        )
+      );
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setConfirmingOrderId("");
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/orders")
+      .then((result) => {
+        if (active) setOrders(result);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div className="customer-commerce-page">
+      <header className="customer-commerce-heading">
+        <p>Shopbyte Marketplace</p>
+        <h1>Your orders</h1>
+        <span>Follow the status of your purchases.</span>
+      </header>
+
+      {error && <p className="customer-commerce-message error" role="alert">{error}</p>}
+      {loading && <p className="customer-commerce-empty">Loading your orders…</p>}
+      {!loading && !error && orders.length === 0 && (
+        <section className="customer-commerce-empty">
+          <h2>No orders yet</h2>
+          <p>Orders you place will appear here with their latest status.</p>
+        </section>
+      )}
+
+      <div className="customer-order-list">
+        {orders.map((order) => (
+          <article className="customer-order-card" key={order._id}>
+            <header>
+              <div>
+                <span>Order #{order._id.slice(-6).toUpperCase()}</span>
+                <p>{new Date(order.createdAt).toLocaleDateString()}</p>
+              </div>
+              <strong className={`customer-order-status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
+                {order.status}
+              </strong>
+            </header>
+            <p className="customer-order-seller">
+              Seller: {order.owner?.storeName || "Shopbyte seller"}
+            </p>
+            <div className="customer-order-products">
+              {(order.items || [{
+                product: order.product,
+                quantity: order.quantity,
+                unitPrice: order.product?.price,
+              }]).map((item, index) => (
+                <div key={`${item.product?._id || index}-${index}`}>
+                  <span>{item.product?.name || "Product"} × {item.quantity}</span>
+                  <span>{currency.format(item.unitPrice * item.quantity)}</span>
+                </div>
+              ))}
+            </div>
+            <footer>
+              <span>Order total</span>
+              <strong>{currency.format(order.total)}</strong>
+            </footer>
+            {order.status === "Out for delivery" && (
+              <button
+                type="button"
+                className="customer-confirm-delivery"
+                onClick={() => confirmDelivery(order._id)}
+                disabled={confirmingOrderId === order._id}
+              >
+                {confirmingOrderId === order._id ? "Confirming..." : "Confirm delivered"}
+              </button>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default CustomerOrders;

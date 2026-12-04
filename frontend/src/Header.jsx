@@ -3,10 +3,12 @@ import { useState } from "react";
 import "./Header.css";
 import shopbyteLogo from "./assets/shopbytelogo.svg";
 
-const navItems = ["Home", "Dashboard", "Products", "Services", "Customers", "Analytics", "Orders"];
+const sellerNavItems = ["Dashboard", "Inventory", "Customers", "Analytics", "Orders"];
 
-function Header({ active, onNavigate, user }) {
+function Header({ active, onNavigate, user, cartCount = 0 }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const customerNavItems = ["Products", "Services", "Cart", "My orders"];
+  const visibleNavItems = user?.role === "Customer" ? customerNavItems : sellerNavItems;
 
   function navigateFromAccountMenu(page) {
     setAccountMenuOpen(false);
@@ -19,20 +21,31 @@ function Header({ active, onNavigate, user }) {
         <img src={shopbyteLogo} alt="Shopbyte" />
       </div>
       <nav aria-label="Main navigation">
-        {navItems.map((item) => (
+        {visibleNavItems.map((item) => (
           <button
             key={item}
             className={active === item ? "active" : ""}
             onClick={() => onNavigate(item)}
           >
-            {item}
+            {item === "Cart" ? (
+              <>Cart{cartCount > 0 && <span className="cart-count">{cartCount}</span>}</>
+            ) : item}
           </button>
         ))}
       </nav>
       <div className="account-menu">
-        <span className="account-name" title={user?.fullName || ""}>
-          {user?.fullName}
-        </span>
+        <div className="account-summary">
+          {user?.storeName && (
+            <span className="account-store-name" title={user.storeName}>
+              {user.storeName}
+            </span>
+          )}
+          {user?.fullName && (
+            <span className="account-user-name" title={user.fullName}>
+              {user.role === "Customer" ? user.fullName : `Admin: ${user.fullName}`}
+            </span>
+          )}
+        </div>
         <button
           className="account"
           aria-label={user?.fullName ? `Account menu for ${user.fullName}` : "Account menu"}
@@ -44,10 +57,14 @@ function Header({ active, onNavigate, user }) {
         </button>
         {accountMenuOpen && (
           <div className="account-dropdown" id="account-dropdown">
-            <button onClick={() => navigateFromAccountMenu("Inventory")}>
-              Manage inventory
-            </button>
-            <span className="account-divider" />
+            {user?.role !== "Customer" && (
+              <>
+                <button onClick={() => navigateFromAccountMenu("Inventory")}>
+                  Manage inventory
+                </button>
+                <span className="account-divider" />
+              </>
+            )}
             <button onClick={() => navigateFromAccountMenu("Profile")}>
               Profile settings
             </button>

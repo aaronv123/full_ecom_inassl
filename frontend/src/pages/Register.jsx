@@ -7,6 +7,7 @@ function Register({ onNavigate }) {
   const [error, setError] = useState("");
   const [created, setCreated] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [accountType, setAccountType] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -30,7 +31,10 @@ function Register({ onNavigate }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             fullName: formData.get("fullName").trim(),
-            storeName: formData.get("storeName").trim(),
+            accountType: formData.get("accountType"),
+            ...(accountType === "seller"
+              ? { storeName: formData.get("storeName").trim() }
+              : {}),
             email: formData.get("email").trim(),
             password,
           }),
@@ -56,9 +60,9 @@ function Register({ onNavigate }) {
             <img src={shopbyteLogo} alt="Shopbyte" />
           </a>
           <div className="signin-welcome-copy">
-            <span className="signin-eyebrow">Your seller workspace</span>
+            <span className="signin-eyebrow">Your Shopbyte account</span>
             <h1>Make room for what&apos;s next.</h1>
-            <p>Create your Shopbyte account and bring your business into one workspace.</p>
+            <p>Create a Shopbyte account as a customer or seller.</p>
           </div>
           <div className="signin-note">
             <span className="signin-note-dot" />
@@ -70,7 +74,7 @@ function Register({ onNavigate }) {
           <div className="signin-form-heading">
             <span className="signin-eyebrow">Get started</span>
             <h2 id="register-title">Create your account</h2>
-            <p>Add your personal and store details to get started.</p>
+            <p>Add your personal details to get started.</p>
           </div>
 
           {created ? (
@@ -97,16 +101,33 @@ function Register({ onNavigate }) {
                 required
               />
 
-              <label htmlFor="register-store">Store name</label>
-              <input
-                id="register-store"
-                name="storeName"
-                type="text"
-                placeholder="Enter your store name"
-                autoComplete="organization"
-                maxLength={100}
+              <label htmlFor="register-account-type">Account type</label>
+              <select
+                id="register-account-type"
+                name="accountType"
+                value={accountType}
+                onChange={(event) => setAccountType(event.target.value)}
                 required
-              />
+              >
+                <option value="" disabled>Choose an account type</option>
+                <option value="customer">Customer</option>
+                <option value="seller">Seller</option>
+              </select>
+
+              {accountType === "seller" && (
+                <>
+                  <label htmlFor="register-store">Store name</label>
+                  <input
+                    id="register-store"
+                    name="storeName"
+                    type="text"
+                    placeholder="Enter your store name"
+                    autoComplete="organization"
+                    maxLength={100}
+                    required
+                  />
+                </>
+              )}
 
               <label htmlFor="register-email">Email address</label>
               <input

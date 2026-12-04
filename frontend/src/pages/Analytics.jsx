@@ -11,7 +11,7 @@ import {
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import "./Analytics.css";
 
-const orderStatuses = ["Processing", "Shipped", "Delivered", "Cancelled"];
+const orderStatuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
 
 function percentageChange(current, previous) {
   if (previous === 0) return current > 0 ? "New" : "0%";

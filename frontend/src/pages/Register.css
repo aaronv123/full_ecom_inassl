@@ -2,7 +2,22 @@
 .register-form-wrap { padding-top: 34px; padding-bottom: 34px; }
 .register-form-heading { margin-bottom: 20px; }
 .register-form > label { margin-top: 12px; }
-.register-form > input { height: 39px; }
+.register-form > input,
+.register-form > select {
+  height: 39px;
+  border: 1px solid #e1e5de;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: #262927;
+  padding: 0 12px;
+  font-size: 11px;
+}
+.register-form > input:focus,
+.register-form > select:focus {
+  border-color: #7950c9;
+  box-shadow: 0 0 0 3px rgba(121, 80, 201, .12);
+}
 .register-form .signin-submit { margin-top: 18px; }
 .register-form .register-error { margin: 12px 0 0; color: #a33e3e; font-size: 11px; }
 .register-success p { margin: 0 0 18px; color: #4a694f; font-size: 12px; }

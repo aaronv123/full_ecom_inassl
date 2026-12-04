@@ -15,21 +15,22 @@ const scryptAsync = promisify(scrypt);
 const sessionDurationMs = 7 * 24 * 60 * 60 * 1000;
 
 export async function registerUser(req, res, next) {
-  const { fullName, email, storeName, password } = req.body ?? {};
+  const { fullName, email, storeName, accountType, password } = req.body ?? {};
 
   if (
     typeof fullName !== "string" ||
     !fullName.trim() ||
     typeof email !== "string" ||
     !email.trim() ||
-    typeof storeName !== "string" ||
-    !storeName.trim() ||
+    !["customer", "seller"].includes(accountType) ||
+    (accountType === "seller" &&
+      (typeof storeName !== "string" || !storeName.trim())) ||
     typeof password !== "string" ||
     password.length < 8 ||
     password.length > 128
   ) {
     return res.status(400).json({
-      message: "Full name, email, store name, and a password of 8 to 128 characters are required.",
+      message: "Full name, email, account type, and a password of 8 to 128 characters are required. Sellers must provide a store name.",
     });
   }
 
@@ -42,7 +43,8 @@ export async function registerUser(req, res, next) {
     const user = await User.create({
       fullName,
       email,
-      storeName,
+      ...(accountType === "seller" ? { storeName } : {}),
+      role: accountType === "seller" ? "Seller" : "Customer",
       passwordSalt,
       passwordHash,
     });
@@ -133,6 +135,10 @@ export function getCurrentUser(req, res) {
 export async function updateProfile(req, res, next) {
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const updates = {};
+
+  if (req.user.role === "Customer" && body.storeName !== undefined) {
+    return res.status(400).json({ message: "Customer accounts do not have a store name." });
+  }
 
   for (const field of ["fullName", "email", "storeName"]) {
     if (body[field] === undefined) continue;

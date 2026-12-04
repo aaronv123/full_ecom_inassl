@@ -106,8 +106,14 @@ function Dashboard({ onNavigate }) {
               {recentOrders.map((order) => (
                 <div className="table-row" key={order._id}>
                   <span>#{order._id.slice(-6).toUpperCase()}</span>
-                  <span>{order.customer?.fullName || "Unavailable"}</span>
-                  <span>{order.product?.name || "Unavailable"} · {order.quantity} unit(s)</span>
+                  <span>{order.customer?.fullName || order.buyer?.fullName || "Unavailable"}</span>
+                  <span>
+                    {order.items?.length
+                      ? order.items.map((item) =>
+                          `${item.product?.name || "Unavailable"} · ${item.quantity}`
+                        ).join(", ")
+                      : `${order.product?.name || "Unavailable"} · ${order.quantity} unit(s)`}
+                  </span>
                   <span>{currency.format(order.total)}</span>
                   <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
                 </div>

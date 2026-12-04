@@ -5,7 +5,7 @@ import { useCrudResource } from "../hooks/useCrudResource.js";
 import "../components/Crud.css";
 import "./Orders.css";
 
-const statuses = ["Processing", "Shipped", "Delivered", "Cancelled"];
+const statuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 function Orders() {
@@ -26,13 +26,17 @@ function Orders() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
 
+  const orderCustomers = useMemo(
+    () => customers.filter((customer) => !customer.isAccountCustomer),
+    [customers]
+  );
   const orderFields = useMemo(
     () => [
       {
         name: "customer",
         label: "Customer",
         type: "select",
-        options: customers.map((customer) => ({
+        options: orderCustomers.map((customer) => ({
           value: customer._id,
           label: customer.fullName,
         })),
@@ -55,12 +59,14 @@ function Orders() {
         defaultValue: "Processing",
       },
     ],
-    [customers, products]
+    [orderCustomers, products]
   );
   const visibleOrders = useMemo(
     () =>
       orders.filter((order) =>
-        `${order._id} ${order.customer?.fullName || ""} ${order.product?.name || ""} ${order.status}`
+        `${order._id} ${order.customer?.fullName || order.buyer?.fullName || ""} ${
+          order.product?.name || (order.items || []).map((item) => item.product?.name || "").join(" ")
+        } ${order.status}`
           .toLowerCase()
           .includes(search.toLowerCase())
       ),
@@ -72,7 +78,8 @@ function Orders() {
     0
   );
   const countByStatus = (status) => orders.filter((order) => order.status === status).length;
-  const dependenciesReady = customers.length > 0 && products.length > 0;
+  const dependenciesReady =
+    orderCustomers.length > 0 && products.length > 0;
   const dependenciesLoading = customersLoading || productsLoading;
 
   async function saveOrder(values) {
@@ -99,6 +106,15 @@ function Orders() {
     }
   }
 
+  async function changeOrderStatus(order, status) {
+    setError("");
+    try {
+      await update(order._id, { status });
+    } catch (statusError) {
+      setError(statusError.message);
+    }
+  }
+
   return (
     <div className="page">
       <div className="page-title">
@@ -118,7 +134,11 @@ function Orders() {
       <section className="metric-grid">
         <Metric label="All orders" value={orders.length} caption="Saved orders" />
         <Metric label="Processing" value={countByStatus("Processing")} caption="Ready to prepare" />
-        <Metric label="Shipped" value={countByStatus("Shipped")} caption="In transit" />
+        <Metric
+          label="Out for delivery"
+          value={countByStatus("Out for delivery")}
+          caption="Awaiting customer confirmation"
+        />
         <Metric label="Revenue" value={currency.format(totalRevenue)} caption="Excludes cancelled orders" />
       </section>
       {requestError && <p className="crud-message error" role="alert">{requestError}</p>}
@@ -143,14 +163,43 @@ function Orders() {
             {visibleOrders.map((order) => (
               <div className="table-row" key={order._id}>
                 <span>#{order._id.slice(-6).toUpperCase()}</span>
-                <span>{order.customer?.fullName || "Unavailable"}</span>
-                <span>{order.product?.name || "Unavailable"} × {order.quantity}</span>
+                <span>{order.customer?.fullName || order.buyer?.fullName || "Unavailable"}</span>
+                <span>
+                  {order.items?.length
+                    ? order.items.map((item) =>
+                        `${item.product?.name || "Unavailable"} × ${item.quantity}`
+                      ).join(", ")
+                    : `${order.product?.name || "Unavailable"} × ${order.quantity}`}
+                </span>
                 <span>{new Date(order.createdAt).toLocaleDateString()}</span>
                 <span>{currency.format(order.total)}</span>
-                <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
+                <span className={`status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
+                  {order.status}
+                </span>
                 <span className="crud-row-actions">
-                  <button onClick={() => setDialogOrder(order)}>Edit</button>
-                  <button className="delete" onClick={() => deleteOrder(order)}>Delete</button>
+                  {!["Delivered", "Cancelled"].includes(order.status) && (
+                    <>
+                      {order.items?.length || order.inventoryTracked || order.inventoryReserved ? (
+                        <select
+                          aria-label={`Update status for order ${order._id.slice(-6)}`}
+                          value={order.status}
+                          onChange={(event) => changeOrderStatus(order, event.target.value)}
+                        >
+                          {statuses.map((status) => <option key={status}>{status}</option>)}
+                        </select>
+                      ) : (
+                        <button onClick={() => setDialogOrder(order)}>Edit</button>
+                      )}
+                      <button
+                        className="delete"
+                        onClick={() => deleteOrder(order)}
+                        disabled={order.inventoryReserved}
+                        title={order.inventoryReserved ? "Cancel this order to return its stock before deleting it." : ""}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
                 </span>
               </div>
             ))}

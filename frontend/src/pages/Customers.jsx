@@ -41,15 +41,15 @@ function Customers() {
   const orderStats = useMemo(() => {
     const stats = new Map();
     for (const order of orders) {
-      const customerId = order.customer?._id;
-      if (!customerId) continue;
-      const current = stats.get(customerId) || { count: 0, spent: 0, latest: null };
+      const customerEmail = (order.buyer?.email || order.customer?.email || "").toLowerCase();
+      if (!customerEmail) continue;
+      const current = stats.get(customerEmail) || { count: 0, spent: 0, latest: null };
       current.count += 1;
       if (order.status !== "Cancelled") current.spent += order.total;
       if (!current.latest || new Date(order.createdAt) > new Date(current.latest.createdAt)) {
         current.latest = order;
       }
-      stats.set(customerId, current);
+      stats.set(customerEmail, current);
     }
     return stats;
   }, [orders]);
@@ -59,7 +59,7 @@ function Customers() {
   );
   const spotlightCustomer = customers[0];
   const spotlightStats = spotlightCustomer
-    ? orderStats.get(spotlightCustomer._id) || { count: 0, spent: 0, latest: null }
+    ? orderStats.get(spotlightCustomer.email.toLowerCase()) || { count: 0, spent: 0, latest: null }
     : null;
   const requestError = error || ordersError;
 
@@ -122,7 +122,7 @@ function Customers() {
                 <b>Customer</b><b>Orders</b><b>Total spent</b><b>Last order</b><b>Type</b><b>Actions</b>
               </div>
               {visibleCustomers.map((customer) => {
-                const stats = orderStats.get(customer._id) || { count: 0, spent: 0, latest: null };
+                const stats = orderStats.get(customer.email.toLowerCase()) || { count: 0, spent: 0, latest: null };
                 const customerType = stats.count >= 5 ? "VIP" : stats.count === 0 ? "New" : "Regular";
                 return (
                   <div className="table-row" key={customer._id}>
@@ -135,8 +135,12 @@ function Customers() {
                     <span>{stats.latest ? new Date(stats.latest.createdAt).toLocaleDateString() : "—"}</span>
                     <span className={`customer-type ${customerType.toLowerCase()}`}>{customerType}</span>
                     <span className="crud-row-actions">
-                      <button onClick={() => setDialogCustomer(customer)}>Edit</button>
-                      <button className="delete" onClick={() => deleteCustomer(customer)}>Delete</button>
+                      {!customer.isAccountCustomer && (
+                        <>
+                          <button onClick={() => setDialogCustomer(customer)}>Edit</button>
+                          <button className="delete" onClick={() => deleteCustomer(customer)}>Delete</button>
+                        </>
+                      )}
                     </span>
                   </div>
                 );
@@ -163,7 +167,13 @@ function Customers() {
               <b>Latest purchase</b>
               {spotlightStats.latest ? (
                 <>
-                  <p>{spotlightStats.latest.product?.name || "Product"}</p>
+                  <p>
+                    {spotlightStats.latest.items?.length
+                      ? spotlightStats.latest.items
+                          .map((item) => item.product?.name || "Product")
+                          .join(", ")
+                      : spotlightStats.latest.product?.name || "Product"}
+                  </p>
                   <small>{new Date(spotlightStats.latest.createdAt).toLocaleDateString()}</small>
                   <p>{spotlightStats.latest.status} · {currency.format(spotlightStats.latest.total)}</p>
                 </>
