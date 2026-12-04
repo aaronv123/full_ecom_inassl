@@ -12,6 +12,7 @@ function CustomerOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [confirmingOrderId, setConfirmingOrderId] = useState("");
+  const [requestingCancellationId, setRequestingCancellationId] = useState("");
 
   async function confirmDelivery(orderId) {
     setConfirmingOrderId(orderId);
@@ -30,6 +31,28 @@ function CustomerOrders() {
       setError(requestError.message);
     } finally {
       setConfirmingOrderId("");
+    }
+  }
+
+  async function requestCancellation(orderId) {
+    if (!window.confirm("Send a cancellation request to the seller?")) return;
+
+    setRequestingCancellationId(orderId);
+    setError("");
+    try {
+      const updatedOrder = await apiRequest(
+        `/api/orders/${orderId}/request-cancellation`,
+        { method: "PATCH" }
+      );
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order._id === updatedOrder._id ? updatedOrder : order
+        )
+      );
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setRequestingCancellationId("");
     }
   }
 
@@ -108,6 +131,31 @@ function CustomerOrders() {
               >
                 {confirmingOrderId === order._id ? "Confirming..." : "Confirm delivered"}
               </button>
+            )}
+            {order.status === "Processing" && (
+              <div className="customer-cancel-request">
+                {order.cancellationRequestStatus === "Pending" ? (
+                  <p>Your cancellation request is waiting for seller approval.</p>
+                ) : (
+                  <>
+                    {order.cancellationRequestStatus === "Rejected" && (
+                      <p>The seller declined your previous cancellation request.</p>
+                    )}
+                    <button
+                      type="button"
+                      className="customer-cancel-request-button"
+                      onClick={() => requestCancellation(order._id)}
+                      disabled={requestingCancellationId === order._id}
+                    >
+                      {requestingCancellationId === order._id
+                        ? "Sending request..."
+                        : order.cancellationRequestStatus === "Rejected"
+                          ? "Request cancellation again"
+                          : "Request cancellation"}
+                    </button>
+                  </>
+                )}
+              </div>
             )}
           </article>
         ))}

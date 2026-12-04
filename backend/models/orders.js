@@ -37,6 +37,11 @@ const orderSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
+    cancellationRequestedAt: { type: Date },
+    cancellationRequestStatus: {
+      type: String,
+      enum: ["Pending", "Approved", "Rejected"],
+    },
     inventoryTracked: { type: Boolean, default: false },
     inventoryReserved: { type: Boolean, default: false },
     quantity: {

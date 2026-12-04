@@ -190,6 +190,19 @@
   font-weight: 700;
 }
 .customer-confirm-delivery:disabled { cursor: wait; opacity: .7; }
+.customer-cancel-request { margin-top: 14px; }
+.customer-cancel-request p { margin: 0 0 8px; color: #e8c98d; font-size: 11px; }
+.customer-cancel-request-button {
+  min-height: 36px;
+  border: 1px solid #76504a;
+  border-radius: 5px;
+  background: #291a18;
+  color: #ffd1c8;
+  padding: 0 12px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.customer-cancel-request-button:disabled { cursor: wait; opacity: .7; }
 
 @media (max-width: 700px) {
   .customer-cart-layout { grid-template-columns: 1fr; }

@@ -142,6 +142,130 @@ export async function confirmOrderDelivery(req, res, next) {
   }
 }
 
+export async function requestOrderCancellation(req, res, next) {
+  if (invalidId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid order ID." });
+  }
+
+  try {
+    const order = await Order.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        buyer: req.user._id,
+        status: "Processing",
+        cancellationRequestStatus: { $ne: "Pending" },
+      },
+      {
+        $set: {
+          cancellationRequestStatus: "Pending",
+          cancellationRequestedAt: new Date(),
+        },
+      },
+      { new: true, runValidators: true }
+    ).populate(orderPopulation);
+    if (order) return res.json(order);
+
+    const existingOrder = await Order.findOne({
+      _id: req.params.id,
+      buyer: req.user._id,
+    });
+    if (!existingOrder) return res.status(404).json({ message: "Order not found." });
+    if (existingOrder.status === "Processing" &&
+      existingOrder.cancellationRequestStatus === "Pending") {
+      return res.json(await existingOrder.populate(orderPopulation));
+    }
+    return res.status(409).json({
+      message: existingOrder.status === "Processing"
+        ? "This order cannot accept a cancellation request."
+        : "Cancellation requests are only available while an order is Processing.",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function respondToCancellationRequest(req, res, next) {
+  if (invalidId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid order ID." });
+  }
+
+  const { decision } = req.body ?? {};
+  if (!["approve", "reject"].includes(decision)) {
+    return res.status(400).json({ message: "Choose whether to approve or reject the request." });
+  }
+
+  try {
+    const currentOrder = await Order.findOne({
+      _id: req.params.id,
+      owner: req.user._id,
+      cancellationRequestStatus: "Pending",
+    });
+    if (!currentOrder) {
+      const ownedOrder = await Order.exists({
+        _id: req.params.id,
+        owner: req.user._id,
+      });
+      if (!ownedOrder) return res.status(404).json({ message: "Order not found." });
+      return res.status(409).json({ message: "This order has no pending cancellation request." });
+    }
+    if (currentOrder.status !== "Processing") {
+      return res.status(409).json({
+        message: "Only Processing orders can have cancellation requests resolved.",
+      });
+    }
+
+    if (decision === "reject") {
+      const rejectedOrder = await Order.findOneAndUpdate(
+        {
+          _id: req.params.id,
+          owner: req.user._id,
+          status: "Processing",
+          cancellationRequestStatus: "Pending",
+        },
+        { cancellationRequestStatus: "Rejected" },
+        { new: true, runValidators: true }
+      ).populate(orderPopulation);
+      if (!rejectedOrder) {
+        return res.status(409).json({ message: "This cancellation request was already resolved." });
+      }
+      return res.json(rejectedOrder);
+    }
+
+    const wasReserved = currentOrder.inventoryReserved === true;
+    const approvalFilter = {
+      _id: req.params.id,
+      owner: req.user._id,
+      status: "Processing",
+      cancellationRequestStatus: "Pending",
+      inventoryReserved: wasReserved ? true : { $ne: true },
+    };
+    const approvalUpdate = {
+      status: "Cancelled",
+      cancellationRequestStatus: "Approved",
+      ...(wasReserved ? { inventoryReserved: false } : {}),
+    };
+    const approvedOrder = await Order.findOneAndUpdate(
+      approvalFilter,
+      approvalUpdate,
+      { new: true, runValidators: true }
+    );
+    if (!approvedOrder) {
+      return res.status(409).json({ message: "This cancellation request was already resolved." });
+    }
+
+    if (wasReserved) {
+      try {
+        await restoreInventory(getInventoryLines(approvedOrder));
+      } catch (error) {
+        return next(new AggregateError([error], "Could not return cancelled order stock to inventory."));
+      }
+    }
+    res.json(await approvedOrder.populate(orderPopulation));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function createOrder(req, res, next) {
   if (req.user.role === "Customer") {
     return createCustomerOrders(req, res, next);
@@ -337,6 +461,11 @@ export async function updateOrder(req, res, next) {
       if (finalStatuses.includes(currentOrder.status)) {
         return res.status(409).json({ message: "Delivered or cancelled orders cannot be changed." });
       }
+      if (currentOrder.cancellationRequestStatus === "Pending" && body.status !== "Cancelled") {
+        return res.status(409).json({
+          message: "Resolve the customer's cancellation request before changing this order status.",
+        });
+      }
       const inventoryManaged =
         currentOrder.inventoryTracked ||
         currentOrder.inventoryReserved ||
@@ -348,6 +477,13 @@ export async function updateOrder(req, res, next) {
         body.status === "Cancelled" &&
         currentOrder.status !== "Cancelled"
       ) {
+        const cancellationUpdate = {
+          status: "Cancelled",
+          inventoryReserved: false,
+          ...(currentOrder.cancellationRequestStatus === "Pending"
+            ? { cancellationRequestStatus: "Approved" }
+            : {}),
+        };
         const cancelledOrder = await Order.findOneAndUpdate(
           {
             _id: req.params.id,
@@ -355,7 +491,7 @@ export async function updateOrder(req, res, next) {
             inventoryReserved: true,
             status: { $ne: "Cancelled" },
           },
-          { status: "Cancelled", inventoryReserved: false },
+          cancellationUpdate,
           { new: true, runValidators: true }
         );
         if (!cancelledOrder) {
@@ -371,9 +507,15 @@ export async function updateOrder(req, res, next) {
         return res.json(await cancelledOrder.populate(orderPopulation));
       }
 
+      const statusUpdate = {
+        status: body.status,
+        ...(body.status === "Cancelled" && currentOrder.cancellationRequestStatus === "Pending"
+          ? { cancellationRequestStatus: "Approved" }
+          : {}),
+      };
       const order = await Order.findOneAndUpdate(
         { _id: req.params.id, owner: req.user._id },
-        { status: body.status },
+        statusUpdate,
         { new: true, runValidators: true }
       ).populate(orderPopulation);
       if (!order) return res.status(404).json({ message: "Order not found." });
@@ -387,6 +529,11 @@ export async function updateOrder(req, res, next) {
     if (!existingOrder) return res.status(404).json({ message: "Order not found." });
     if (finalStatuses.includes(existingOrder.status)) {
       return res.status(409).json({ message: "Delivered or cancelled orders cannot be changed." });
+    }
+    if (existingOrder.cancellationRequestStatus === "Pending") {
+      return res.status(409).json({
+        message: "Resolve the customer's cancellation request before editing this order.",
+      });
     }
     if (existingOrder.inventoryTracked) {
       return res.status(409).json({
@@ -422,6 +569,11 @@ export async function deleteOrder(req, res, next) {
     if (!order) return res.status(404).json({ message: "Order not found." });
     if (finalStatuses.includes(order.status)) {
       return res.status(409).json({ message: "Delivered or cancelled orders cannot be deleted." });
+    }
+    if (order.cancellationRequestStatus === "Pending") {
+      return res.status(409).json({
+        message: "Resolve the customer's cancellation request before deleting this order.",
+      });
     }
     if (order.inventoryReserved) {
       return res.status(409).json({

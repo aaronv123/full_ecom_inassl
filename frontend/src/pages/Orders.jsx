@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { apiRequest } from "../api.js";
 import CrudDialog from "../components/CrudDialog.jsx";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
@@ -17,6 +18,7 @@ function Orders() {
     create,
     update,
     remove,
+    refresh,
   } = useCrudResource("/api/orders");
   const { items: customers, loading: customersLoading, error: customersError } =
     useCrudResource("/api/customers");
@@ -25,6 +27,7 @@ function Orders() {
   const [dialogOrder, setDialogOrder] = useState(undefined);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [respondingCancellationId, setRespondingCancellationId] = useState("");
 
   const orderCustomers = useMemo(
     () => customers.filter((customer) => !customer.isAccountCustomer),
@@ -115,6 +118,29 @@ function Orders() {
     }
   }
 
+  async function respondToCancellation(order, decision) {
+    if (
+      decision === "approve" &&
+      !window.confirm("Approve this request? The order will be cancelled and reserved stock returned.")
+    ) {
+      return;
+    }
+
+    setRespondingCancellationId(order._id);
+    setError("");
+    try {
+      await apiRequest(`/api/orders/${order._id}/cancellation-request`, {
+        method: "PATCH",
+        body: { decision },
+      });
+      await refresh();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setRespondingCancellationId("");
+    }
+  }
+
   return (
     <div className="page">
       <div className="page-title">
@@ -175,9 +201,28 @@ function Orders() {
                 <span>{currency.format(order.total)}</span>
                 <span className={`status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
                   {order.status}
+                  {order.cancellationRequestStatus === "Pending" && (
+                    <small className="cancellation-request-note">Cancellation requested</small>
+                  )}
                 </span>
                 <span className="crud-row-actions">
-                  {!["Delivered", "Cancelled"].includes(order.status) && (
+                  {order.cancellationRequestStatus === "Pending" ? (
+                    <div className="cancellation-request-actions">
+                      <button
+                        onClick={() => respondToCancellation(order, "approve")}
+                        disabled={respondingCancellationId === order._id}
+                      >
+                        Approve
+                      </button>
+                      <button
+                        className="delete"
+                        onClick={() => respondToCancellation(order, "reject")}
+                        disabled={respondingCancellationId === order._id}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  ) : !["Delivered", "Cancelled"].includes(order.status) && (
                     <>
                       {order.items?.length || order.inventoryTracked || order.inventoryReserved ? (
                         <select

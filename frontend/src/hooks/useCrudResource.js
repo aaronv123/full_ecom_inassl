@@ -62,5 +62,5 @@ export function useCrudResource(path) {
     [load, path]
   );
 
-  return { items, loading, error, setError, create, update, remove };
+  return { items, loading, error, setError, create, update, remove, refresh: load };
 }
