@@ -1,3 +1,6 @@
 .orders-directory { min-height: 390px; }
 .orders-directory .catalog-tools { grid-template-columns: repeat(4,auto) 1fr; }
 .orders-directory .table-row { grid-template-columns: .7fr 1fr 1.2fr .7fr .7fr .8fr 1.1fr; min-height: 48px; }
+.cancellation-request-note { display: block; margin-top: 4px; color: #e8c98d; font-size: 9px; }
+.cancellation-request-actions { display: grid; gap: 4px; }
+.cancellation-request-actions button { padding: 5px 8px; font-size: 9px; white-space: nowrap; }

@@ -49,17 +49,25 @@ export function getMonthRevenueBuckets(orders, date = new Date()) {
 export function getBestSellingProducts(orders) {
   const byProduct = new Map();
   for (const order of orders) {
-    if (order.status === "Cancelled" || !order.product?._id) continue;
-    const id = order.product._id;
-    const current = byProduct.get(id) || {
-      id,
-      name: order.product.name,
-      units: 0,
-      revenue: 0,
-    };
-    current.units += order.quantity;
-    current.revenue += order.total;
-    byProduct.set(id, current);
+    if (order.status === "Cancelled") continue;
+    const items = order.items?.length
+      ? order.items
+      : [{ product: order.product, quantity: order.quantity, unitPrice: order.total }];
+    for (const item of items) {
+      if (!item.product?._id) continue;
+      const id = String(item.product._id);
+      const current = byProduct.get(id) || {
+        id,
+        name: item.product.name,
+        units: 0,
+        revenue: 0,
+      };
+      current.units += item.quantity;
+      current.revenue += order.items?.length
+        ? item.unitPrice * item.quantity
+        : order.total;
+      byProduct.set(id, current);
+    }
   }
   return [...byProduct.values()].sort((first, second) => second.units - first.units);
 }
@@ -67,8 +75,9 @@ export function getBestSellingProducts(orders) {
 export function getReturningCustomerRate(orders) {
   const customerOrders = new Map();
   for (const order of orders) {
-    if (order.status === "Cancelled" || !order.customer?._id) continue;
-    const id = order.customer._id;
+    const customer = order.buyer || order.customer;
+    if (order.status === "Cancelled" || !customer?._id) continue;
+    const id = String(customer._id);
     customerOrders.set(id, (customerOrders.get(id) || 0) + 1);
   }
   const returningCount = [...customerOrders.values()].filter((count) => count > 1).length;

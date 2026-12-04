@@ -19,8 +19,37 @@ function invalidId(id) {
 
 export async function listCustomers(req, res, next) {
   try {
-    const customers = await Customer.find({ owner: req.user._id }).sort({ createdAt: -1 });
-    res.json(customers);
+    const [customers, buyerOrders] = await Promise.all([
+      Customer.find({ owner: req.user._id }).sort({ createdAt: -1 }),
+      Order.find({ owner: req.user._id, buyer: { $ne: null } })
+        .select("buyer")
+        .populate("buyer", "fullName email createdAt"),
+    ]);
+
+    const customerEmails = new Set(
+      customers.map((customer) => customer.email.toLowerCase())
+    );
+    const buyersByEmail = new Map();
+    for (const order of buyerOrders) {
+      const buyer = order.buyer;
+      if (!buyer) continue;
+
+      const email = buyer.email.toLowerCase();
+      if (customerEmails.has(email) || buyersByEmail.has(email)) continue;
+      buyersByEmail.set(email, {
+        _id: buyer._id,
+        fullName: buyer.fullName,
+        email,
+        phone: "",
+        createdAt: buyer.createdAt,
+        isAccountCustomer: true,
+      });
+    }
+
+    res.json([
+      ...customers,
+      ...buyersByEmail.values(),
+    ].sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt)));
   } catch (error) {
     next(error);
   }

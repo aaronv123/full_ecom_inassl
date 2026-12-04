@@ -26,6 +26,18 @@ export async function listProducts(req, res, next) {
   }
 }
 
+export async function listCatalogProducts(req, res, next) {
+  try {
+    const products = await Product.find({ stock: { $gt: 0 } })
+      .select("+owner")
+      .populate("owner", "storeName")
+      .sort({ createdAt: -1 });
+    res.json(products);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getProduct(req, res, next) {
   if (invalidId(req.params.id)) {
     return res.status(400).json({ message: "Invalid product ID." });
@@ -76,9 +88,15 @@ export async function deleteProduct(req, res, next) {
   }
 
   try {
-    if (await Order.exists({ product: req.params.id, owner: req.user._id })) {
+    if (
+      await Order.exists({
+        owner: req.user._id,
+        status: { $nin: ["Delivered", "Cancelled"] },
+        $or: [{ product: req.params.id }, { "items.product": req.params.id }],
+      })
+    ) {
       return res.status(409).json({
-        message: "This product has orders and cannot be deleted.",
+        message: "This product has active orders and cannot be deleted until they are delivered or cancelled.",
       });
     }
 

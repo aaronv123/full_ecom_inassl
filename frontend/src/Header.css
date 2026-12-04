@@ -1,7 +1,7 @@
 .top-nav {
   height: 56px;
   display: grid;
-  grid-template-columns: 150px 1fr 150px;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
   align-items: center;
   padding: 0 28px;
   background: #020604;
@@ -26,6 +26,18 @@
   position: relative;
 }
 .top-nav nav button.active { color: #7ce58d; }
+.cart-count {
+  min-width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #7ce58d;
+  color: #07100a;
+  font-size: 9px;
+  font-weight: 700;
+}
 .top-nav nav button.active::after {
   content: "";
   position: absolute;
@@ -36,7 +48,26 @@
   background: #7ce58d;
 }
 .account-menu { position: relative; justify-self: end; display: flex; align-items: center; gap: 9px; }
-.account-name { display: none; }
+.account-summary {
+  max-width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  overflow: hidden;
+}
+.account-store-name,
+.account-user-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #e5ebe6;
+  font-size: 10px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-store-name { color: #8be69a; font-weight: 700; }
+.account-user-name { color: #b7c2b9; }
 .account { width: 32px; height: 32px; border: 1px solid #33443a; border-radius: 50%; background: #0a120d; display: grid; place-items: center; }
 .account span { width: 15px; height: 15px; border: 1.5px solid #84988a; border-radius: 50%; position: relative; }
 .account span::after { content: ""; width: 21px; height: 11px; border: 1.5px solid #84988a; border-top: 0; border-radius: 10px 10px 5px 5px; position: absolute; bottom: -10px; left: -5px; }
@@ -68,14 +99,18 @@
 .account-divider { display: block; height: 1px; margin: 4px 2px; background: #26352b; }
 
 @media (max-width: 900px) {
-  .top-nav { grid-template-columns: 76px 1fr 54px; padding: 0 16px; }
+  .top-nav { grid-template-columns: 76px minmax(0, 1fr) auto; padding: 0 16px; }
   .top-nav nav { gap: 12px; }
 }
 
 @media (max-width: 620px) {
-  .top-nav { height: 58px; grid-template-columns: 64px 1fr 42px; }
+  .top-nav { height: 58px; grid-template-columns: 64px minmax(0, 1fr) auto; padding: 0 10px; }
   .logo img { width: 58px; height: 28px; }
   .top-nav nav { justify-content: flex-start; overflow-x: auto; gap: 16px; }
   .top-nav nav button { flex: 0 0 auto; font-size: 10px; }
+  .account-summary { max-width: 105px; }
+  .account-store-name,
+  .account-user-name { font-size: 8px; }
+  .account-menu { gap: 6px; }
   .account { width: 32px; height: 32px; }
 }
