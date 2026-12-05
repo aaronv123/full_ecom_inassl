@@ -7,7 +7,7 @@ import "../components/Crud.css";
 import "./Orders.css";
 
 const statuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
-const currency = new ("en-US", { style: "currency", currency: "USD" });
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 function Orders() {
   const {
