@@ -79,65 +79,67 @@ function Services() {
 
   return (
     <div className="services-page">
-      <header className="services-heading">
-        <p className="services-eyebrow">Shopbyte Care</p>
-        <h1>Professional Laptop Services</h1>
-        <p>Reliable care, repairs, and upgrades to help your laptop work its best.</p>
-      </header>
+      <div className="services-content">
+        <header className="services-heading">
+          <p className="services-eyebrow">Shopbyte Care</p>
+          <h1>Professional Laptop Services</h1>
+          <p>Reliable care, repairs, and upgrades to help your laptop work its best.</p>
+        </header>
 
-      <section aria-label="Laptop services">
-        <div className="service-card-grid">
-          {serviceOptions.map((service) => (
-            <article className="service-card" key={service.title}>
-              <div className={`service-art service-art-${service.art}`}>
-                <ServiceIllustration kind={service.art} />
-              </div>
-              <div className="service-card-content">
-                <h2>{service.title}</h2>
-                <p>{service.description}</p>
-                <button
-                  type="button"
-                  onClick={() => setNotice(`${service.action} requests are coming soon.`)}
-                >
-                  {service.action}
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-        {notice && <p className="service-notice" role="status">{notice}</p>}
-      </section>
-
-      <section className="service-tips-section" aria-labelledby="service-tips-title">
-        <div className="service-section-heading">
-          <div>
-            <h2 id="service-tips-title">Featured Services &amp; Tech Tips</h2>
-            <p>Simple ways to protect your laptop and keep it running smoothly.</p>
+        <section aria-label="Laptop services">
+          <div className="service-card-grid">
+            {serviceOptions.map((service) => (
+              <article className="service-card" key={service.title}>
+                <div className={`service-art service-art-${service.art}`}>
+                  <ServiceIllustration kind={service.art} />
+                </div>
+                <div className="service-card-content">
+                  <h2>{service.title}</h2>
+                  <p>{service.description}</p>
+                  <button
+                    type="button"
+                    onClick={() => setNotice(`${service.action} requests are coming soon.`)}
+                  >
+                    {service.action}
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
-        </div>
-        <div className="service-tips-grid">
-          {techTips.map((tip, index) => (
-            <article className="service-tip-card" key={tip.title}>
-              <span>0{index + 1}</span>
-              <h3>{tip.title}</h3>
-              <p>{tip.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+          {notice && <p className="service-notice" role="status">{notice}</p>}
+        </section>
 
-      <section className="service-reviews-section" aria-labelledby="service-reviews-title">
-        <div className="service-section-heading">
-          <div>
-            <h2 id="service-reviews-title">Customer Reviews</h2>
-            <p>Customer trust is important to us. Feedback from our service customers will appear here.</p>
+        <section className="service-tips-section" aria-labelledby="service-tips-title">
+          <div className="service-section-heading">
+            <div>
+              <h2 id="service-tips-title">Featured Services &amp; Tech Tips</h2>
+              <p>Simple ways to protect your laptop and keep it running smoothly.</p>
+            </div>
           </div>
-        </div>
-        <div className="service-reviews-empty">
-          <span aria-hidden="true">✦</span>
-          <p>Customer reviews are coming soon.</p>
-        </div>
-      </section>
+          <div className="service-tips-grid">
+            {techTips.map((tip, index) => (
+              <article className="service-tip-card" key={tip.title}>
+                <span>0{index + 1}</span>
+                <h3>{tip.title}</h3>
+                <p>{tip.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="service-reviews-section" aria-labelledby="service-reviews-title">
+          <div className="service-section-heading">
+            <div>
+              <h2 id="service-reviews-title">Customer Reviews</h2>
+              <p>Customer trust is important to us. Feedback from our service customers will appear here.</p>
+            </div>
+          </div>
+          <div className="service-reviews-empty">
+            <span aria-hidden="true">✦</span>
+            <p>Customer reviews are coming soon.</p>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
