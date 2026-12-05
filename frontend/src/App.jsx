@@ -6,7 +6,6 @@ import Services from "./pages/Services.jsx";
 import Customers from "./pages/Customers.jsx";
 import Analytics from "./pages/Analytics.jsx";
 import Orders from "./pages/Orders.jsx";
-import Home from "./pages/Home.jsx";
 import Signin from "./pages/Signin.jsx";
 import Register from "./pages/Register.jsx";
 import Profilesetting from "./pages/Profilesetting.jsx";
@@ -250,9 +249,6 @@ function App() {
           )
         )}
         {active === "My orders" && currentUser?.role === "Customer" && <CustomerOrders />}
-        {active === "Home" && !currentUser && (
-          <Home onNavigate={handleNavigate} user={currentUser} />
-        )}
         {active === "Profile" && (
           <Profilesetting
             onProfileUpdated={setCurrentUser}

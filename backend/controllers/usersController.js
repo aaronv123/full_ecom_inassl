@@ -193,7 +193,31 @@ export async function deleteAccount(req, res, next) {
       return res.status(403).json({ message: "Password is incorrect." });
     }
 
-    await Order.deleteMany({ owner: user._id });
+    const buyerOrders = await Order.find({
+      buyer: user._id,
+      inventoryReserved: true,
+    }).select("items");
+
+    const restoreLines = buyerOrders.flatMap((order) =>
+      (order.items || []).map((item) => ({
+        product: item.product,
+        quantity: item.quantity,
+      }))
+    );
+    if (restoreLines.length) {
+      const restoreResults = await Promise.all(
+        restoreLines.map(({ product, quantity }) =>
+          Product.updateOne({ _id: product }, { $inc: { stock: quantity } })
+        )
+      );
+      if (restoreResults.some((result) => result.matchedCount !== 1)) {
+        return res.status(409).json({
+          message: "Could not restore inventory before deleting the account.",
+        });
+      }
+    }
+
+    await Order.deleteMany({ $or: [{ owner: user._id }, { buyer: user._id }] });
     await Product.deleteMany({ owner: user._id });
     await Customer.deleteMany({ owner: user._id });
     await Session.deleteMany({ user: user._id });

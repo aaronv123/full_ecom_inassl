@@ -4,15 +4,6 @@ export function Trend({ children }) {
   return <span className="trend">{children}</span>;
 }
 
-export function Laptop() {
-  return (
-    <div className="laptop" aria-label="MacBook laptop">
-      <div className="screen"><div className="screen-dash"><i/><i/><i/><i/><i/></div></div>
-      <div className="base"/>
-    </div>
-  );
-}
-
 export function Metric({ label, value, change, caption }) {
   return (
     <article className="metric">

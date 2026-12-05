@@ -6,7 +6,6 @@ export const currency = new Intl.NumberFormat("en-US", {
 export function getMonthRange(date = new Date()) {
   return {
     start: new Date(date.getFullYear(), date.getMonth(), 1),
-    end: new Date(date.getFullYear(), date.getMonth() + 1, 1),
     previousStart: new Date(date.getFullYear(), date.getMonth() - 1, 1),
   };
 }
