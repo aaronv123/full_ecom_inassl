@@ -56,7 +56,8 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
 
   function updateCheckout(event) {
     const { name, value } = event.target;
-    setCheckout((current) => ({ ...current, [name]: value }));
+    const nextValue = name === "phone" ? value.replace(/\D/g, "").slice(0, 15) : value;
+    setCheckout((current) => ({ ...current, [name]: nextValue }));
   }
 
   async function placeOrder(event) {
@@ -158,10 +159,11 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
+                  inputMode="numeric"
                   minLength="7"
-                  maxLength="20"
-                  pattern="\\+?[0-9][0-9 ()-]*"
-                  title="Enter 7 to 15 digits. Spaces, parentheses, hyphens, and a leading + are allowed."
+                  maxLength="15"
+                  pattern="[0-9]{7,15}"
+                  title="Enter 7 to 15 digits without spaces or symbols."
                   required
                   value={checkout.phone}
                   onChange={updateCheckout}

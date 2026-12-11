@@ -27,14 +27,9 @@ const checkoutDetailsSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 20,
-      validate: {
-        validator: (value) => {
-          const digitCount = value.replace(/\D/g, "").length;
-          return /^\+?[0-9][0-9\s()-]*$/.test(value) && digitCount >= 7 && digitCount <= 15;
-        },
-        message: "Phone number must contain 7 to 15 digits.",
-      },
+      minlength: 7,
+      maxlength: 15,
+      match: /^[0-9]{7,15}$/,
     },
     address: { type: checkoutAddressSchema, required: true },
     paymentMethod: {

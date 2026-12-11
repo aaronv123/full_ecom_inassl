@@ -339,11 +339,10 @@ async function createCustomerOrders(req, res, next) {
 
   const checkoutAddress = checkout?.address;
   const phone = typeof checkout?.phone === "string" ? checkout.phone.trim() : "";
-  const phoneDigitCount = phone.replace(/\D/g, "").length;
   const requiredCheckoutFields = [
     [checkout?.fullName, 2, 100],
     [checkout?.email, 3, 254],
-    [phone, 7, 20],
+    [phone, 7, 15],
     [checkoutAddress?.line1, 3, 200],
     [checkoutAddress?.city, 2, 100],
     [checkoutAddress?.region, 2, 100],
@@ -359,9 +358,7 @@ async function createCustomerOrders(req, res, next) {
     ) ||
     (checkoutAddress?.line2 !== undefined &&
       (typeof checkoutAddress.line2 !== "string" || checkoutAddress.line2.trim().length > 200)) ||
-    !/^\+?[0-9][0-9\s()-]*$/.test(phone) ||
-    phoneDigitCount < 7 ||
-    phoneDigitCount > 15 ||
+    !/^[0-9]{7,15}$/.test(phone) ||
     !/^[A-Za-z0-9][A-Za-z0-9 -]{0,18}[A-Za-z0-9]$/.test(checkoutAddress?.postalCode?.trim() || "") ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkout?.email?.trim() || "") ||
     !["Cash on delivery", "Card on delivery"].includes(checkout?.paymentMethod)
