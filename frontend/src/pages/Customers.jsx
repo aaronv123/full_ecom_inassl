@@ -3,6 +3,7 @@ import CrudDialog from "../components/CrudDialog.jsx";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
 import { useCurrency } from "../contexts/useCurrency.js";
+import { formatTimestamp } from "../utils/formatTimestamp.js";
 import "../components/Crud.css";
 import "./Customers.css";
 
@@ -132,7 +133,7 @@ function Customers() {
                     </span>
                     <span>{stats.count}</span>
                     <span>{formatMoney(stats.spent)}</span>
-                    <span>{stats.latest ? new Date(stats.latest.createdAt).toLocaleDateString() : "—"}</span>
+                    <span>{stats.latest ? formatTimestamp(stats.latest.createdAt) : "—"}</span>
                     <span className={`customer-type ${customerType.toLowerCase()}`}>{customerType}</span>
                     <span className="crud-row-actions">
                       {!customer.isAccountCustomer && (
@@ -159,7 +160,7 @@ function Customers() {
             <>
               <h3>{spotlightCustomer.fullName}</h3>
               <p>{spotlightCustomer.email}</p>
-              <small>{spotlightCustomer.phone || "Customer since"} · {new Date(spotlightCustomer.createdAt).toLocaleDateString()}</small>
+              <small>{spotlightCustomer.phone || "Customer since"} · {formatTimestamp(spotlightCustomer.createdAt)}</small>
               <div className="customer-stats">
                 <span><strong>{spotlightStats.count}</strong><small>Total orders</small></span>
                 <span><strong>{formatMoney(spotlightStats.spent)}</strong><small>Lifetime spend</small></span>
@@ -174,7 +175,7 @@ function Customers() {
                           .join(", ")
                       : spotlightStats.latest.product?.name || "Product"}
                   </p>
-                  <small>{new Date(spotlightStats.latest.createdAt).toLocaleDateString()}</small>
+                  <small>{formatTimestamp(spotlightStats.latest.createdAt)}</small>
                   <p>{spotlightStats.latest.status} · {formatMoney(spotlightStats.latest.total)}</p>
                 </>
               ) : <p>No orders yet.</p>}

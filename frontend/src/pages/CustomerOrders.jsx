@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
 import { useCurrency } from "../contexts/useCurrency.js";
+import { formatTimestamp } from "../utils/formatTimestamp.js";
 import "./CustomerCommerce.css";
 
 function CustomerOrders() {
@@ -94,7 +95,7 @@ function CustomerOrders() {
             <header>
               <div>
                 <span>Order #{order._id.slice(-6).toUpperCase()}</span>
-                <p>{new Date(order.createdAt).toLocaleDateString()}</p>
+                <p>{formatTimestamp(order.createdAt)}</p>
               </div>
               <strong className={`customer-order-status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
                 {order.status}

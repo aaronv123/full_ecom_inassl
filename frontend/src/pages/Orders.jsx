@@ -4,6 +4,7 @@ import CrudDialog from "../components/CrudDialog.jsx";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
 import { useCurrency } from "../contexts/useCurrency.js";
+import { formatTimestamp } from "../utils/formatTimestamp.js";
 import "../components/Crud.css";
 import "./Orders.css";
 
@@ -210,7 +211,7 @@ function Orders() {
                       ).join(", ")
                     : `${order.product?.name || "Unavailable"} × ${order.quantity}`}
                 </span>
-                <span>{new Date(order.createdAt).toLocaleDateString()}</span>
+                <span>{formatTimestamp(order.createdAt)}</span>
                 <span>{formatMoney(order.total)}</span>
                 <span className={`status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
                   {order.status}
