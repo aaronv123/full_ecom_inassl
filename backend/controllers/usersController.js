@@ -5,6 +5,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { promisify } from "node:util";
+import nodemailer from "nodemailer";
 import Customer from "../models/customers.js";
 import Order from "../models/orders.js";
 import Product from "../models/products.js";
@@ -13,6 +14,22 @@ import User from "../models/users.js";
 
 const scryptAsync = promisify(scrypt);
 const sessionDurationMs = 7 * 24 * 60 * 60 * 1000;
+const passwordResetDurationMs = 30 * 60 * 1000;
+
+function createMailTransporter() {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  const port = Number(process.env.SMTP_PORT || 587);
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !Number.isInteger(port)) {
+    throw new Error("SMTP_HOST, SMTP_USER, SMTP_PASS, and a valid SMTP_PORT are required.");
+  }
+
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure: process.env.SMTP_SECURE === "true",
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+  });
+}
 
 export async function registerUser(req, res, next) {
   const { fullName, email, storeName, accountType, password } = req.body ?? {};
@@ -108,6 +125,127 @@ export async function signIn(req, res, next) {
         role: user.role,
       },
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function requestPasswordReset(req, res, next) {
+  const { email } = req.body ?? {};
+  if (typeof email !== "string" || !email.trim()) {
+    return res.status(400).json({ message: "Enter your email address." });
+  }
+
+  try {
+    let transporter;
+    try {
+      transporter = createMailTransporter();
+      await transporter.verify();
+    } catch (error) {
+      console.error("Password reset email service is unavailable:", error);
+      return res.status(503).json({
+        message: "Password reset email is not configured or is temporarily unavailable.",
+      });
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!user) {
+      return res.status(202).json({
+        message: "If an account exists for that email, a reset link will be sent.",
+      });
+    }
+
+    const token = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const expiresAt = new Date(Date.now() + passwordResetDurationMs);
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { passwordResetTokenHash: tokenHash, passwordResetExpiresAt: expiresAt } }
+    );
+
+    const resetUrl = new URL(
+      "/reset-password",
+      process.env.FRONTEND_URL || "http://localhost:5173"
+    );
+    resetUrl.searchParams.set("token", token);
+    try {
+      await transporter.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: user.email,
+        subject: "Reset your Shopbyte password",
+        text: `Use this link to reset your Shopbyte password. It expires in 30 minutes:\n\n${resetUrl.href}\n\nIf you did not request this, you can ignore this email.`,
+        html: `<p>Use the link below to reset your Shopbyte password. It expires in 30 minutes.</p><p><a href="${resetUrl.href}">Reset your password</a></p><p>If you did not request this, you can ignore this email.</p>`,
+      });
+    } catch (error) {
+      await User.updateOne(
+        { _id: user._id, passwordResetTokenHash: tokenHash },
+        { $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 } }
+      );
+      console.error("Could not send a Shopbyte password reset email:", error);
+      return res.status(503).json({
+        message: "Could not send a reset email right now. Please try again later.",
+      });
+    }
+
+    res.status(202).json({
+      message: "If an account exists for that email, a reset link will be sent.",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function resetPassword(req, res, next) {
+  const { token, password } = req.body ?? {};
+  if (
+    typeof token !== "string" ||
+    !token ||
+    typeof password !== "string" ||
+    password.length < 8 ||
+    password.length > 128
+  ) {
+    return res.status(400).json({
+      message: "A reset link and a password of 8 to 128 characters are required.",
+    });
+  }
+
+  try {
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpiresAt: { $gt: new Date() },
+    }).select("+passwordResetTokenHash +passwordResetExpiresAt");
+    if (!user) {
+      return res.status(400).json({
+        message: "This reset link is invalid or has expired. Request a new one.",
+      });
+    }
+
+    const passwordSalt = randomBytes(16).toString("hex");
+    const passwordHash = (
+      await scryptAsync(password, passwordSalt, 64)
+    ).toString("hex");
+
+    await Session.deleteMany({ user: user._id });
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: { $gt: new Date() },
+      },
+      {
+        $set: { passwordSalt, passwordHash },
+        $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 },
+      },
+      { new: true }
+    );
+    if (!updatedUser) {
+      return res.status(400).json({
+        message: "This reset link is invalid or has expired. Request a new one.",
+      });
+    }
+
+    res.json({ message: "Password updated. You can now sign in with your new password." });
   } catch (error) {
     next(error);
   }

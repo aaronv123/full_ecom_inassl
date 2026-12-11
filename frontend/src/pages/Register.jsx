@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PasswordField from "../components/PasswordField.jsx";
 import "./Signin.css";
 import "./Register.css";
 import shopbyteLogo from "../assets/shopbytelogo.svg";
@@ -141,10 +142,9 @@ function Register({ onNavigate }) {
               />
 
               <label htmlFor="register-password">Password</label>
-              <input
+              <PasswordField
                 id="register-password"
                 name="password"
-                type="password"
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
                 minLength={8}
@@ -153,10 +153,9 @@ function Register({ onNavigate }) {
               />
 
               <label htmlFor="register-confirm-password">Confirm password</label>
-              <input
+              <PasswordField
                 id="register-confirm-password"
                 name="confirmPassword"
-                type="password"
                 placeholder="Re-enter your password"
                 autoComplete="new-password"
                 minLength={8}
@@ -185,7 +184,14 @@ function Register({ onNavigate }) {
             </p>
           )}
           <p className="signin-terms">
-            By continuing, you agree to Shopbyte&apos;s terms and privacy policy.
+            By continuing, you agree to Shopbyte&apos;s{" "}
+            <button type="button" className="signin-text-button" onClick={() => onNavigate("Terms")}>
+              terms
+            </button>{" "}
+            and{" "}
+            <button type="button" className="signin-text-button" onClick={() => onNavigate("Privacy")}>
+              privacy policy
+            </button>.
           </p>
         </div>
       </section>

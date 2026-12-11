@@ -16,9 +16,24 @@ function percentageChange(current, previous) {
 }
 
 function Dashboard({ onNavigate }) {
-  const { items: orders, loading: ordersLoading, error: ordersError } = useCrudResource("/api/orders");
-  const { items: customers, loading: customersLoading, error: customersError } = useCrudResource("/api/customers");
-  const { items: products, loading: productsLoading, error: productsError } = useCrudResource("/api/products");
+  const {
+    items: orders,
+    loading: ordersLoading,
+    error: ordersError,
+    refresh: refreshOrders,
+  } = useCrudResource("/api/orders");
+  const {
+    items: customers,
+    loading: customersLoading,
+    error: customersError,
+    refresh: refreshCustomers,
+  } = useCrudResource("/api/customers");
+  const {
+    items: products,
+    loading: productsLoading,
+    error: productsError,
+    refresh: refreshProducts,
+  } = useCrudResource("/api/products");
   const now = new Date();
   const { start: monthStart, end: nextMonthStart, previousStart } = getMonthRange(now);
   const currentMonthOrders = ordersBetween(orders, monthStart, nextMonthStart);
@@ -52,8 +67,30 @@ function Dashboard({ onNavigate }) {
         </div>
         <button className="small-button" onClick={() => onNavigate("Analytics")}>View report</button>
       </div>
-      {error && <p className="crud-message error" role="alert">{error}</p>}
-      {loading && <p className="crud-message">Loading your store data…</p>}
+      {error ? (
+        <div className="dashboard-load-error" role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="small-button"
+            disabled={loading}
+            onClick={() => Promise.all([refreshOrders(), refreshCustomers(), refreshProducts()])}
+          >
+            {loading ? "Retrying..." : "Try again"}
+          </button>
+        </div>
+      ) : loading ? (
+        <div className="dashboard-skeleton" role="status" aria-label="Loading dashboard data">
+          <div className="skeleton-metrics">
+            <i /><i /><i /><i />
+          </div>
+          <div className="skeleton-panels">
+            <i /><i />
+          </div>
+          <i className="skeleton-orders" />
+        </div>
+      ) : (
+        <>
       <section className="metric-grid">
         <Metric
           label="Revenue this month"
@@ -122,6 +159,8 @@ function Dashboard({ onNavigate }) {
           ) : <p className="crud-empty">Your saved orders will appear here.</p>}
         </Panel>
       </section>
+        </>
+      )}
     </div>
   );
 }

@@ -7,7 +7,14 @@
   background: #020604;
   border-bottom: 1px solid #18251c;
 }
-.logo { display: flex; align-items: center; }
+.logo {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
 .logo img {
   display: block;
   width: 64px;
@@ -18,11 +25,12 @@
 }
 .top-nav nav { display: flex; justify-content: center; align-items: center; gap: 30px; height: 100%; }
 .top-nav nav button {
-  height: 100%;
+  min-height: 44px;
+  align-self: stretch;
   border: 0;
   background: transparent;
   color: #d3dad4;
-  font-size: 12px;
+  font-size: 14px;
   position: relative;
 }
 .top-nav nav button.active { color: #7ce58d; }
@@ -61,7 +69,7 @@
   max-width: 100%;
   overflow: hidden;
   color: #e5ebe6;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -107,10 +115,10 @@
   .top-nav { height: 58px; grid-template-columns: 64px minmax(0, 1fr) auto; padding: 0 10px; }
   .logo img { width: 58px; height: 28px; }
   .top-nav nav { justify-content: flex-start; overflow-x: auto; gap: 16px; }
-  .top-nav nav button { flex: 0 0 auto; font-size: 10px; }
+  .top-nav nav button { flex: 0 0 auto; font-size: 12px; }
   .account-summary { max-width: 105px; }
   .account-store-name,
-  .account-user-name { font-size: 8px; }
+  .account-user-name { font-size: 10px; }
   .account-menu { gap: 6px; }
   .account { width: 32px; height: 32px; }
 }
