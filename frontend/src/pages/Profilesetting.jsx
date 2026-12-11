@@ -112,6 +112,12 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
         </div>
 
         <form className="profile-settings-form" onSubmit={handleSubmit}>
+          {profile.role === "Customer" && (
+            <label>
+              Customer ID
+              <input type="text" value={profile.id || ""} readOnly />
+            </label>
+          )}
           <label>
             {profile.role === "Customer" ? "Full name" : "Admin user"}
             <input
