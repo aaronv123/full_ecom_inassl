@@ -3,17 +3,10 @@ import CrudDialog from "../components/CrudDialog.jsx";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
+import productCategories from "../utils/productCategories.js";
 import "../components/Crud.css";
 import "./Inventory.css";
 
-const productFields = [
-  { name: "name", label: "Product name", maxLength: 120 },
-  { name: "category", label: "Category", maxLength: 80 },
-  { name: "description", label: "Description", required: false, maxLength: 500 },
-  { name: "price", label: "Price", type: "number", min: 0, step: "0.01" },
-  { name: "stock", label: "Stock", type: "number", min: 0, step: "1", defaultValue: 0 },
-  { name: "imageUrl", label: "Image URL", type: "url", required: false },
-];
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 function Inventory() {
@@ -22,6 +15,27 @@ function Inventory() {
   const [dialogProduct, setDialogProduct] = useState(undefined);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const productFields = useMemo(() => {
+    const categories = [...productCategories];
+    if (dialogProduct?.category && !categories.includes(dialogProduct.category)) {
+      categories.unshift(dialogProduct.category);
+    }
+
+    return [
+      { name: "name", label: "Product name", maxLength: 120 },
+      {
+        name: "category",
+        label: "Product category",
+        type: "select",
+        placeholder: "Choose a use case",
+        options: categories.map((category) => ({ value: category, label: category })),
+      },
+      { name: "description", label: "Description", required: false, maxLength: 500 },
+      { name: "price", label: "Price", type: "number", min: 0, step: "0.01" },
+      { name: "stock", label: "Stock", type: "number", min: 0, step: "1", defaultValue: 0 },
+      { name: "imageUrl", label: "Image URL", type: "url", required: false },
+    ];
+  }, [dialogProduct]);
 
   const visibleProducts = useMemo(
     () =>

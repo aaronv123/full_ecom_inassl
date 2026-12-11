@@ -1,5 +1,32 @@
 import mongoose from "mongoose";
 
+const checkoutAddressSchema = new mongoose.Schema(
+  {
+    line1: { type: String, required: true, trim: true, maxlength: 200 },
+    line2: { type: String, trim: true, maxlength: 200, default: "" },
+    city: { type: String, required: true, trim: true, maxlength: 100 },
+    region: { type: String, required: true, trim: true, maxlength: 100 },
+    postalCode: { type: String, required: true, trim: true, maxlength: 20 },
+    country: { type: String, required: true, trim: true, maxlength: 100 },
+  },
+  { _id: false }
+);
+
+const checkoutDetailsSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, required: true, trim: true, maxlength: 100 },
+    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
+    phone: { type: String, required: true, trim: true, maxlength: 40 },
+    address: { type: checkoutAddressSchema, required: true },
+    paymentMethod: {
+      type: String,
+      required: true,
+      enum: ["Cash on delivery", "Card on delivery"],
+    },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     owner: {
@@ -36,6 +63,12 @@ const orderSchema = new mongoose.Schema(
     buyer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+    },
+    checkout: {
+      type: checkoutDetailsSchema,
+      required: function () {
+        return Boolean(this.buyer);
+      },
     },
     cancellationRequestedAt: { type: Date },
     cancellationRequestStatus: {

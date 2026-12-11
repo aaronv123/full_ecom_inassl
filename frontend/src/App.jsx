@@ -15,6 +15,7 @@ import CustomerProducts from "./pages/CustomerProducts.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import LegalInfo from "./pages/LegalInfo.jsx";
+import SiteFooter from "./components/SiteFooter.jsx";
 
 const pageRoutes = {
   "Sign in": "/",
@@ -23,7 +24,6 @@ const pageRoutes = {
   "Reset password": "/reset-password",
   Terms: "/terms",
   Privacy: "/privacy",
-  Home: "/home",
   Dashboard: "/dashboard",
   Inventory: "/inventory",
   Customers: "/customers",
@@ -74,7 +74,6 @@ function defaultPageForUser(user) {
 function resolvePage(page, user, token) {
   if (protectedPages.has(page) && !token) return "Sign in";
   if (user && page === "Sign in") return defaultPageForUser(user);
-  if (user && page === "Home") return defaultPageForUser(user);
   if (user && protectedPages.has(page)) {
     const allowedPages = user.role === "Customer" ? customerPages : sellerPages;
     if (!allowedPages.has(page)) return defaultPageForUser(user);
@@ -322,45 +321,76 @@ function App() {
 
   if (!sessionChecked) {
     return (
-      <main className="signin-page" aria-busy="true">
-        <p className="session-loader"><span /> Checking your saved session…</p>
-      </main>
+      <div className="app-page-with-footer">
+        <main className="signin-page app-page-transition" aria-busy="true">
+          <p className="session-loader"><span /> Checking your saved session…</p>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 
   if (active === "Sign in") {
-    return <Signin onNavigate={handleNavigate} onLogin={handleLogin} notice={sessionError} />;
+    return (
+      <div className="app-page-with-footer">
+        <Signin onNavigate={handleNavigate} onLogin={handleLogin} notice={sessionError} />
+        <SiteFooter />
+      </div>
+    );
   }
 
   if (active === "Register") {
-    return <Register onNavigate={handleNavigate} />;
+    return (
+      <div className="app-page-with-footer">
+        <Register onNavigate={handleNavigate} />
+        <SiteFooter />
+      </div>
+    );
   }
 
   if (active === "Forgot password") {
-    return <ForgotPassword onNavigate={handleNavigate} />;
+    return (
+      <div className="app-page-with-footer">
+        <ForgotPassword onNavigate={handleNavigate} />
+        <SiteFooter />
+      </div>
+    );
   }
 
   if (active === "Reset password") {
-    return <ResetPassword onNavigate={handleNavigate} />;
+    return (
+      <div className="app-page-with-footer">
+        <ResetPassword onNavigate={handleNavigate} />
+        <SiteFooter />
+      </div>
+    );
   }
 
   if (active === "Terms" || active === "Privacy") {
-    return <LegalInfo page={active} onNavigate={handleNavigate} />;
+    return (
+      <div className="app-page-with-footer">
+        <LegalInfo page={active} onNavigate={handleNavigate} />
+        <SiteFooter />
+      </div>
+    );
   }
 
   if (active === "Not found") {
     return (
-      <main className="signin-page">
-        <section className="signin-card auth-single-card">
-          <div className="signin-form-wrap">
-            <h1>Page not found</h1>
-            <p className="signin-form-heading">That page doesn&apos;t exist or may have moved.</p>
-            <button className="signin-submit" onClick={() => handleNavigate(currentUser ? defaultPageForUser(currentUser) : "Sign in")}>
-              Return to Shopbyte
-            </button>
-          </div>
-        </section>
-      </main>
+      <div className="app-page-with-footer">
+        <main className="signin-page app-page-transition">
+          <section className="signin-card auth-single-card">
+            <div className="signin-form-wrap">
+              <h1>Page not found</h1>
+              <p className="signin-form-heading">That page doesn&apos;t exist or may have moved.</p>
+              <button className="signin-submit" onClick={() => handleNavigate(currentUser ? defaultPageForUser(currentUser) : "Sign in")}>
+                Return to Shopbyte
+              </button>
+            </div>
+          </section>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 
@@ -373,7 +403,7 @@ function App() {
         cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
       />
 
-      <main>
+      <main className="shop-main">
         {notice && (
           <div className="app-toast" role="status">
             <span>{notice}</span>
@@ -383,32 +413,36 @@ function App() {
           </div>
         )}
         {sessionError && <p className="signin-error" role="alert">{sessionError}</p>}
-        {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
-        {active === "Products" && currentUser?.role === "Customer" && (
-          <CustomerProducts onAddToCart={addToCart} />
-        )}
-        {active === "Inventory" && currentUser?.role !== "Customer" && <Inventory />}
-        {active === "Services" && currentUser?.role === "Customer" && <Services />}
-        {active === "Customers" && currentUser?.role !== "Customer" && <Customers />}
-        {active === "Analytics" && currentUser?.role !== "Customer" && <Analytics />}
-        {active === "Orders" && currentUser?.role !== "Customer" && <Orders />}
-        {active === "Cart" && (
-          currentUser?.role === "Customer" && (
-            <Cart
-              items={cart}
-              onCartChange={saveCart}
-              onOrderPlaced={() => handleNavigate("My orders")}
+        <div className="app-page-transition" key={active}>
+          {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
+          {active === "Products" && currentUser?.role === "Customer" && (
+            <CustomerProducts onAddToCart={addToCart} />
+          )}
+          {active === "Inventory" && currentUser?.role !== "Customer" && <Inventory />}
+          {active === "Services" && currentUser?.role === "Customer" && <Services />}
+          {active === "Customers" && currentUser?.role !== "Customer" && <Customers />}
+          {active === "Analytics" && currentUser?.role !== "Customer" && <Analytics />}
+          {active === "Orders" && currentUser?.role !== "Customer" && <Orders />}
+          {active === "Cart" && (
+            currentUser?.role === "Customer" && (
+              <Cart
+                items={cart}
+                onCartChange={saveCart}
+                user={currentUser}
+                onOrderPlaced={() => handleNavigate("My orders")}
+              />
+            )
+          )}
+          {active === "My orders" && currentUser?.role === "Customer" && <CustomerOrders />}
+          {active === "Profile" && (
+            <Profilesetting
+              onProfileUpdated={setCurrentUser}
+              onAccountDeleted={handleAccountDeleted}
             />
-          )
-        )}
-        {active === "My orders" && currentUser?.role === "Customer" && <CustomerOrders />}
-        {active === "Profile" && (
-          <Profilesetting
-            onProfileUpdated={setCurrentUser}
-            onAccountDeleted={handleAccountDeleted}
-          />
-        )}
+          )}
+        </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

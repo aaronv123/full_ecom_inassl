@@ -106,6 +106,16 @@ function CustomerOrders() {
             <p className="customer-order-seller">
               Seller: {order.owner?.storeName || "Shopbyte seller"}
             </p>
+            {order.checkout && (
+              <p className="customer-order-delivery">
+                Delivering to {order.checkout.fullName} · {order.checkout.address.line1}
+                {order.checkout.address.line2 ? `, ${order.checkout.address.line2}` : ""}
+                , {order.checkout.address.city}, {order.checkout.address.region}{" "}
+                {order.checkout.address.postalCode}, {order.checkout.address.country}
+                <br />
+                {order.checkout.email} · {order.checkout.phone} · {order.checkout.paymentMethod}
+              </p>
+            )}
             <div className="customer-order-products">
               {(order.items || [{
                 product: order.product,

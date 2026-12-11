@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../api.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
+import productCategories from "../utils/productCategories.js";
 import "./Products.css";
 import "./CustomerProducts.css";
 
@@ -14,6 +15,8 @@ function CustomerProducts({ onAddToCart }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [priceSort, setPriceSort] = useState("featured");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -34,14 +37,37 @@ function CustomerProducts({ onAddToCart }) {
     };
   }, []);
 
+  const categories = useMemo(
+    () => [
+      ...new Set([
+        ...productCategories,
+        ...products.map((product) => product.category?.trim()).filter(Boolean),
+      ]),
+    ],
+    [products]
+  );
+
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return products.filter((product) =>
-      `${product.name} ${product.category} ${product.description} ${product.owner?.storeName || ""}`
-        .toLowerCase()
-        .includes(query)
-    );
-  }, [products, search]);
+    const filtered = products.filter((product) => {
+      const matchesSearch =
+        `${product.name} ${product.category} ${product.description} ${product.owner?.storeName || ""}`
+          .toLowerCase()
+          .includes(query);
+      const matchesCategory =
+        categoryFilter === "all" ||
+        product.category?.toLowerCase() === categoryFilter.toLowerCase();
+      return matchesSearch && matchesCategory;
+    });
+
+    if (priceSort === "low-to-high") {
+      return filtered.sort((first, second) => first.price - second.price);
+    }
+    if (priceSort === "high-to-low") {
+      return filtered.sort((first, second) => second.price - first.price);
+    }
+    return filtered;
+  }, [products, search, categoryFilter, priceSort]);
 
   return (
     <div className="storefront-page">
@@ -54,15 +80,40 @@ function CustomerProducts({ onAddToCart }) {
               Browse available products from Shopbyte sellers.
             </p>
           </div>
-          <label className="store-search">
-            <span className="visually-hidden">Search products</span>
-            <input
-              type="search"
-              placeholder="Search products"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
+          <div className="customer-catalog-controls">
+            <label className="store-search">
+              <span className="visually-hidden">Search products</span>
+              <input
+                type="search"
+                placeholder="Search products"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+            <label className="customer-catalog-select">
+              <span>Category</span>
+              <select
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value)}
+              >
+                <option value="all">All categories</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+            <label className="customer-catalog-select">
+              <span>Sort by price</span>
+              <select
+                value={priceSort}
+                onChange={(event) => setPriceSort(event.target.value)}
+              >
+                <option value="featured">Featured</option>
+                <option value="low-to-high">Low to high</option>
+                <option value="high-to-low">High to low</option>
+              </select>
+            </label>
+          </div>
         </header>
 
         {error && <p className="customer-store-message error" role="alert">{error}</p>}
@@ -70,7 +121,9 @@ function CustomerProducts({ onAddToCart }) {
         {loading && <p className="store-empty">Loading products…</p>}
         {!loading && !error && visibleProducts.length === 0 && (
           <p className="store-empty">
-            {search ? "No products match your search." : "No products are available right now."}
+            {search || categoryFilter !== "all"
+              ? "No products match your filters."
+              : "No products are available right now."}
           </p>
         )}
 

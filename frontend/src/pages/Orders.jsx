@@ -189,7 +189,19 @@ function Orders() {
             {visibleOrders.map((order) => (
               <div className="table-row" key={order._id}>
                 <span>#{order._id.slice(-6).toUpperCase()}</span>
-                <span>{order.customer?.fullName || order.buyer?.fullName || "Unavailable"}</span>
+                <span className="order-customer-details">
+                  {order.checkout?.fullName || order.customer?.fullName || order.buyer?.fullName || "Unavailable"}
+                  {order.checkout && (
+                    <small>
+                      {order.checkout.email} · {order.checkout.phone} · {order.checkout.address.line1}
+                      {order.checkout.address.line2 ? `, ${order.checkout.address.line2}` : ""}
+                      , {order.checkout.address.city}, {order.checkout.address.region}{" "}
+                      {order.checkout.address.postalCode}, {order.checkout.address.country}
+                      <br />
+                      {order.checkout.paymentMethod}
+                    </small>
+                  )}
+                </span>
                 <span>
                   {order.items?.length
                     ? order.items.map((item) =>

@@ -47,7 +47,7 @@ function Signin({ onNavigate, onLogin, notice }) {
   }
 
   return (
-    <main className="signin-page">
+    <main className="signin-page app-page-transition">
       <section className="signin-card" aria-labelledby="signin-title">
         <div className="signin-welcome">
           <a className="signin-brand" href="/" aria-label="Shopbyte home">

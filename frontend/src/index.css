@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, Arial, sans-serif;
+  font-family: "Space Grotesk", Inter, Arial, sans-serif;
   color: #262927;
   background: #f5f6f3;
   font-synthesis: none;
@@ -12,6 +12,27 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f6f3; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 select, textarea { font: inherit; }
+button:not(:disabled),
+a {
+  transition:
+    box-shadow .16s ease,
+    background-color .16s ease,
+    border-color .16s ease,
+    color .16s ease;
+}
+button:not(:disabled):hover {
+  box-shadow: 0 0 0 2px rgba(124, 229, 141, .3), 0 0 16px rgba(124, 229, 141, .26);
+}
+a { transition: transform .16s ease, color .16s ease; }
+a:hover {
+  transform: translateY(-1px);
+}
+.top-nav nav button:not(:disabled):hover,
+.top-nav .account:not(:disabled):hover,
+.top-nav .logo:not(:disabled):hover {
+  transform: none;
+  box-shadow: none;
+}
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -21,7 +42,23 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 button:disabled { cursor: not-allowed; }
-#root { min-height: 100vh; }
+#root { min-height: 100vh; overflow-x: clip; }
+.shop-shell,
+.app-page-with-footer { min-height: 100vh; display: flex; flex-direction: column; }
+.shop-main,
+.app-page-with-footer > .signin-page,
+.app-page-with-footer > .legal-page { flex: 1; }
+.app-page-with-footer > .signin-page { min-height: 0; }
+.app-page-with-footer > .legal-page { min-height: 0; }
+
+.app-page-transition {
+  animation: ui-page-slide .22s ease-out;
+}
+
+@keyframes ui-page-slide {
+  from { transform: translateX(14px); }
+  to { transform: none; }
+}
 
 .app-toast {
   position: fixed;
@@ -82,5 +119,9 @@ button:disabled { cursor: not-allowed; }
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+
+  .app-page-transition {
+    animation: ui-page-slide .22s ease-out !important;
   }
 }

@@ -20,3 +20,7 @@
   .customers-layout { grid-template-columns: 1fr; }
 }
 
+@media (max-height: 760px) {
+  .customers-table { min-height: 0; }
+}
+

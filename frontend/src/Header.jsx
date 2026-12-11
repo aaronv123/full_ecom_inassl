@@ -21,7 +21,7 @@ function Header({ active, onNavigate, user, cartCount = 0 }) {
         type="button"
         className="logo"
         aria-label="Shopbyte home"
-        onClick={() => onNavigate(user ? (user.role === "Customer" ? "Products" : "Dashboard") : "Home")}
+        onClick={() => onNavigate(user ? (user.role === "Customer" ? "Products" : "Dashboard") : "Sign in")}
       >
         <img src={shopbyteLogo} alt="Shopbyte" />
       </button>
