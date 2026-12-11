@@ -1,13 +1,14 @@
 
 import { useState } from "react";
+import ProfileAvatar from "./components/ProfileAvatar.jsx";
 import "./Header.css";
 import shopbyteLogo from "./assets/shopbytelogo.svg";
 
-const sellerNavItems = ["Dashboard", "Inventory", "Customers", "Analytics", "Orders"];
+const sellerNavItems = ["Appointments", "Dashboard", "Inventory", "Customers", "Analytics", "Orders"];
 
 function Header({ active, onNavigate, user, cartCount = 0 }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const customerNavItems = ["Products", "Services", "Cart", "My orders"];
+  const customerNavItems = ["Products", "Services", "Cart", "My orders", "My appointments"];
   const visibleNavItems = user?.role === "Customer" ? customerNavItems : sellerNavItems;
 
   function navigateFromAccountMenu(page) {
@@ -59,7 +60,7 @@ function Header({ active, onNavigate, user, cartCount = 0 }) {
           aria-controls="account-dropdown"
           onClick={() => setAccountMenuOpen((isOpen) => !isOpen)}
         >
-          <span />
+          <ProfileAvatar avatarId={user?.avatarId} className="profile-avatar-art--account" />
         </button>
         {accountMenuOpen && (
           <div className="account-dropdown" id="account-dropdown">

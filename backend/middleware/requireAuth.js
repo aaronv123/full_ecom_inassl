@@ -14,7 +14,7 @@ export async function requireAuth(req, res, next) {
     const session = await Session.findOne({
       tokenHash,
       expiresAt: { $gt: new Date() },
-    }).populate("user", "fullName email storeName role");
+    }).populate("user", "fullName email storeName serviceLocation avatarId role");
 
     if (!session || !session.user) {
       return res.status(401).json({ message: "Your session is invalid or has expired." });

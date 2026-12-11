@@ -78,9 +78,8 @@
 }
 .account-store-name { color: #8be69a; font-weight: 700; }
 .account-user-name { color: #b7c2b9; }
-.account { width: 32px; height: 32px; border: 1px solid #33443a; border-radius: 50%; background: #0a120d; display: grid; place-items: center; }
-.account span { width: 15px; height: 15px; border: 1.5px solid #84988a; border-radius: 50%; position: relative; }
-.account span::after { content: ""; width: 21px; height: 11px; border: 1.5px solid #84988a; border-top: 0; border-radius: 10px 10px 5px 5px; position: absolute; bottom: -10px; left: -5px; }
+.account { width: 32px; height: 32px; padding: 0; border: 1px solid #33443a; border-radius: 50%; background: #0a120d; display: grid; place-items: center; line-height: 0; }
+.account .profile-avatar-art--account { width: 24px; height: 24px; }
 .account-dropdown {
   position: absolute;
   z-index: 10;
@@ -107,6 +106,19 @@
 .account-dropdown button:hover { background: #122017; }
 .account-dropdown .account-logout { color: #ef9999; }
 .account-divider { display: block; height: 1px; margin: 4px 2px; background: #26352b; }
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .top-nav {
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    padding: 0 16px;
+  }
+  .top-nav nav {
+    justify-content: space-between;
+    gap: 12px;
+    margin-right: 24px;
+  }
+  .account-summary { max-width: 125px; }
+}
 
 @media (max-width: 900px) {
   .top-nav { grid-template-columns: 76px minmax(0, 1fr) auto; padding: 0 16px; }

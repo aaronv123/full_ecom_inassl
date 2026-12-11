@@ -5,6 +5,8 @@ import cors from "cors";
 import productsRoutes from "./routes/productsRoutes.js";
 import customersRoutes from "./routes/customersRoutes.js";
 import ordersRoutes from "./routes/ordersRoutes.js";
+import appointmentsRoutes from "./routes/appointmentsRoutes.js";
+import Appointment from "./models/appointments.js";
 import usersRoutes from "./routes/usersRoutes.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 
@@ -23,6 +25,7 @@ app.get("/", (req, res) => {
 app.use("/api/products", requireAuth, productsRoutes);
 app.use("/api/customers", requireAuth, customersRoutes);
 app.use("/api/orders", requireAuth, ordersRoutes);
+app.use("/api/appointments", requireAuth, appointmentsRoutes);
 app.use("/api/users", usersRoutes);
 
 app.use((req, res) => {
@@ -50,6 +53,7 @@ app.use((error, req, res, next) => {
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGO_URL);
+    await Appointment.createIndexes();
     console.log("Connected to MongoDB");
     app.listen(port, () => {
       console.log(`Server started on port ${port}`);
