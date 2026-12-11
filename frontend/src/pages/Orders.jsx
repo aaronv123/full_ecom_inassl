@@ -8,7 +8,7 @@ import { formatTimestamp } from "../utils/formatTimestamp.js";
 import "../components/Crud.css";
 import "./Orders.css";
 
-const statuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
+const statuses = ["Processing", "Shipped", "Out for delivery", "Cancelled"];
 const shippingFields = [
   {
     name: "shippingCarrier",

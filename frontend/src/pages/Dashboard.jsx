@@ -52,7 +52,7 @@ function Dashboard({ onNavigate }) {
   const unitsInStock = products.reduce((sum, product) => sum + product.stock, 0);
   const recentOrders = [...orders]
     .sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt))
-    .slice(0, 3);
+    .slice(0, 10);
   const weeks = getMonthRevenueBuckets(orders, now);
   const maxWeeklyRevenue = Math.max(...weeks.map((week) => week.amount), 1);
   const loading = ordersLoading || customersLoading || productsLoading;
@@ -60,7 +60,7 @@ function Dashboard({ onNavigate }) {
   const monthName = new Intl.DateTimeFormat("en-US", { month: "long" }).format(now);
 
   return (
-    <div className="page">
+    <div className="page dashboard-page">
       <div className="page-title">
         <div>
           <h1>Your business at a glance.</h1>
@@ -137,25 +137,31 @@ function Dashboard({ onNavigate }) {
         </Panel>
       </section>
       <section className="bottom-grid">
-        <Panel title="Recent orders" caption={`${recentOrders.length} most recent`}>
+        <Panel
+          title="Recent orders"
+          caption={`Latest ${recentOrders.length} of ${orders.length}`}
+          className="orders-panel"
+        >
           {recentOrders.length ? (
-            <div className="table">
-              <div className="table-row table-head"><b>Order</b><b>Customer</b><b>Product</b><b>Total</b><b>Status</b></div>
-              {recentOrders.map((order) => (
-                <div className="table-row" key={order._id}>
-                  <span>#{order._id.slice(-6).toUpperCase()}</span>
-                  <span>{order.customer?.fullName || order.buyer?.fullName || "Unavailable"}</span>
-                  <span>
-                    {order.items?.length
-                      ? order.items.map((item) =>
-                          `${item.product?.name || "Unavailable"} · ${item.quantity}`
-                        ).join(", ")
-                      : `${order.product?.name || "Unavailable"} · ${order.quantity} unit(s)`}
-                  </span>
-                  <span>{formatMoney(order.total)}</span>
-                  <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
-                </div>
-              ))}
+            <div className="dashboard-orders-scroll" role="region" aria-label="Recent orders" tabIndex={0}>
+              <div className="table">
+                <div className="table-row table-head"><b>Order</b><b>Customer</b><b>Product</b><b>Total</b><b>Status</b></div>
+                {recentOrders.map((order) => (
+                  <div className="table-row" key={order._id}>
+                    <span>#{order._id.slice(-6).toUpperCase()}</span>
+                    <span>{order.customer?.fullName || order.buyer?.fullName || "Unavailable"}</span>
+                    <span>
+                      {order.items?.length
+                        ? order.items.map((item) =>
+                            `${item.product?.name || "Unavailable"} · ${item.quantity}`
+                          ).join(", ")
+                        : `${order.product?.name || "Unavailable"} · ${order.quantity} unit(s)`}
+                    </span>
+                    <span>{formatMoney(order.total)}</span>
+                    <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : <p className="crud-empty">Your saved orders will appear here.</p>}
         </Panel>

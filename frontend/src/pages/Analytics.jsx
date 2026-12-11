@@ -32,7 +32,7 @@ function Analytics() {
   const billableOrders = monthOrders.filter((order) => order.status !== "Cancelled");
   const averageOrderValue = billableOrders.length ? revenue / billableOrders.length : 0;
   const returningCustomers = getReturningCustomerRate(monthOrders);
-  const bestSellers = getBestSellingProducts(monthOrders).slice(0, 5);
+  const bestSellers = getBestSellingProducts(monthOrders).slice(0, 10);
   const revenueBuckets = getMonthRevenueBuckets(orders, now);
   const maxRevenue = Math.max(...revenueBuckets.map((bucket) => bucket.amount), 1);
   const requestError = ordersError;
@@ -70,7 +70,7 @@ function Analytics() {
   }
 
   return (
-    <div className="page" aria-busy={loading}>
+    <div className="page analytics-page" aria-busy={loading}>
       <div className="page-title">
         <div>
           <h1>Turn insights into next sales.</h1>
@@ -129,17 +129,19 @@ function Analytics() {
           </div>
         </Panel>
       </section>
-      <Panel title="Best-selling products" caption="Ranked by units sold this month" className="analytics-best">
+      <Panel title="Best-selling products" caption="Top 10 by units sold this month" className="analytics-best">
         {bestSellers.length ? (
-          <div className="table">
-            <div className="table-row table-head"><b>Product</b><b>Units sold</b><b>Revenue</b></div>
-            {bestSellers.map((product) => (
-              <div className="table-row" key={product.id}>
-                <span>{product.name}</span>
-                <span>{product.units}</span>
-                <span>{formatMoney(product.revenue)}</span>
-              </div>
-            ))}
+          <div className="analytics-best-scroll" role="region" aria-label="Best-selling products" tabIndex={0}>
+            <div className="table">
+              <div className="table-row table-head"><b>Product</b><b>Units sold</b><b>Revenue</b></div>
+              {bestSellers.map((product) => (
+                <div className="table-row" key={product.id}>
+                  <span>{product.name}</span>
+                  <span>{product.units}</span>
+                  <span>{formatMoney(product.revenue)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         ) : <p className="crud-empty">Product sales will appear after you create orders.</p>}
       </Panel>

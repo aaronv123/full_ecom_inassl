@@ -3,7 +3,7 @@ import Customer from "../models/customers.js";
 import Order from "../models/orders.js";
 import Product from "../models/products.js";
 
-const allowedStatuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
+const sellerEditableStatuses = ["Processing", "Shipped", "Out for delivery", "Cancelled"];
 const finalStatuses = ["Delivered", "Cancelled"];
 const SHIPPING_FEE_PHP = 250;
 const USD_TO_PHP_RATE = 64.07;
@@ -66,7 +66,7 @@ async function validateOrderInput(req, body, res) {
     });
     return null;
   }
-  if (status !== undefined && !allowedStatuses.includes(status)) {
+  if (status !== undefined && !sellerEditableStatuses.includes(status)) {
     res.status(400).json({ message: "Invalid order status." });
     return null;
   }
@@ -556,7 +556,7 @@ export async function updateOrder(req, res, next) {
 
     if (body.status !== undefined && body.customer === undefined &&
       body.product === undefined && body.quantity === undefined) {
-      if (!allowedStatuses.includes(body.status)) {
+      if (!sellerEditableStatuses.includes(body.status)) {
         return res.status(400).json({ message: "Invalid order status." });
       }
       const currentOrder = await Order.findOne({

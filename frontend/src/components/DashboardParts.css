@@ -40,6 +40,20 @@
 .table-row b { color: #343936; }
 .table-head { min-height: 36px; color: #9da29e; border-bottom: 1px solid #e7eae4; }
 .table-head b { color: #9da29e; font-weight: 500; }
+.dashboard-orders-scroll,
+.analytics-best-scroll {
+  max-height: 250px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.dashboard-orders-scroll .table-head,
+.analytics-best-scroll .table-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
 .status { justify-self: start; border-radius: 12px; padding: 5px 9px; background: #f1edfa; color: #8068b1; font-size: 11px; }
 .status.delivered { background: #edf7ef; color: #548268; }
 .status.processing { background: #f1edfa; color: #8068b1; }

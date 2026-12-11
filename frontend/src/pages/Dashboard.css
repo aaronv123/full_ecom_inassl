@@ -16,7 +16,7 @@
 .stock-list b:first-child { font-weight: 600; }
 .stock-list b:last-child { font-weight: 400; }
 .bottom-grid { margin-top: 12px; }
-.orders-panel { height: 226px; }
+.orders-panel { height: auto; }
 
 .dashboard-load-error {
   display: flex;
