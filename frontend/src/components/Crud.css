@@ -17,5 +17,10 @@
 .catalog-tools.crud-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; height: auto; min-height: 54px; }
 .crud-toolbar input { min-width: 180px; height: 34px; border: 1px solid #e2e5df; border-radius: 6px; padding: 0 10px; font-size: 11px; }
 .crud-page-actions { display: flex; align-items: center; gap: 8px; }
-.crud-table-wrap { overflow-x: auto; }
+.crud-table-wrap {
+  max-height: clamp(140px, calc(100vh - 480px), 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.crud-table-wrap .table-head { position: sticky; top: 0; z-index: 1; background: #fff; }
 .crud-table-wrap .table { min-width: 720px; }

@@ -318,7 +318,7 @@ export async function createOrder(req, res, next) {
 }
 
 async function createCustomerOrders(req, res, next) {
-  const { items } = req.body ?? {};
+  const { items, checkout } = req.body ?? {};
   if (
     !Array.isArray(items) ||
     items.length === 0 ||
@@ -336,6 +336,49 @@ async function createCustomerOrders(req, res, next) {
       message: "Add between 1 and 50 valid products with quantities from 1 to 100.",
     });
   }
+
+  const checkoutAddress = checkout?.address;
+  const requiredCheckoutFields = [
+    [checkout?.fullName, 100],
+    [checkout?.email, 254],
+    [checkout?.phone, 40],
+    [checkoutAddress?.line1, 200],
+    [checkoutAddress?.city, 100],
+    [checkoutAddress?.region, 100],
+    [checkoutAddress?.postalCode, 20],
+    [checkoutAddress?.country, 100],
+  ];
+  if (
+    requiredCheckoutFields.some(
+      ([value, maxLength]) =>
+        typeof value !== "string" ||
+        !value.trim() ||
+        value.trim().length > maxLength
+    ) ||
+    (checkoutAddress?.line2 !== undefined &&
+      (typeof checkoutAddress.line2 !== "string" || checkoutAddress.line2.trim().length > 200)) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkout?.email?.trim() || "") ||
+    !["Cash on delivery", "Card on delivery"].includes(checkout?.paymentMethod)
+  ) {
+    return res.status(400).json({
+      message: "Enter valid contact and delivery details and choose a payment method.",
+    });
+  }
+
+  const checkoutDetails = {
+    fullName: checkout.fullName.trim(),
+    email: checkout.email.trim().toLowerCase(),
+    phone: checkout.phone.trim(),
+    address: {
+      line1: checkoutAddress.line1.trim(),
+      line2: checkoutAddress.line2?.trim() || "",
+      city: checkoutAddress.city.trim(),
+      region: checkoutAddress.region.trim(),
+      postalCode: checkoutAddress.postalCode.trim(),
+      country: checkoutAddress.country.trim(),
+    },
+    paymentMethod: checkout.paymentMethod,
+  };
 
   const quantities = new Map();
   for (const item of items) {
@@ -406,6 +449,7 @@ async function createCustomerOrders(req, res, next) {
         const order = await Order.create({
           owner: sellerId,
           buyer: req.user._id,
+          checkout: checkoutDetails,
           items: orderItems,
           total,
           inventoryTracked: true,

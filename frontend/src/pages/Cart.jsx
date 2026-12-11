@@ -8,9 +8,22 @@ const currency = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-function Cart({ items, onCartChange, onOrderPlaced }) {
+function Cart({ items, onCartChange, onOrderPlaced, user }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [checkout, setCheckout] = useState({
+    fullName: user?.fullName || "",
+    email: user?.email || "",
+    phone: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    region: "",
+    postalCode: "",
+    country: "",
+    paymentMethod: "Cash on delivery",
+  });
 
   const total = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
@@ -30,7 +43,13 @@ function Cart({ items, onCartChange, onOrderPlaced }) {
     onCartChange(items.filter((item) => item.product._id !== productId));
   }
 
-  async function placeOrder() {
+  function updateCheckout(event) {
+    const { name, value } = event.target;
+    setCheckout((current) => ({ ...current, [name]: value }));
+  }
+
+  async function placeOrder(event) {
+    event.preventDefault();
     setSubmitting(true);
     setError("");
     try {
@@ -41,6 +60,20 @@ function Cart({ items, onCartChange, onOrderPlaced }) {
             product: product._id,
             quantity,
           })),
+          checkout: {
+            fullName: checkout.fullName.trim(),
+            email: checkout.email.trim(),
+            phone: checkout.phone.trim(),
+            address: {
+              line1: checkout.addressLine1.trim(),
+              line2: checkout.addressLine2.trim(),
+              city: checkout.city.trim(),
+              region: checkout.region.trim(),
+              postalCode: checkout.postalCode.trim(),
+              country: checkout.country.trim(),
+            },
+            paymentMethod: checkout.paymentMethod,
+          },
         },
       });
       onCartChange([]);
@@ -56,8 +89,12 @@ function Cart({ items, onCartChange, onOrderPlaced }) {
     <div className="customer-commerce-page">
       <header className="customer-commerce-heading">
         <p>Shopbyte Marketplace</p>
-        <h1>Your shopping cart</h1>
-        <span>Review your items before placing your order.</span>
+        <h1>{checkingOut ? "Checkout" : "Your shopping cart"}</h1>
+        <span>
+          {checkingOut
+            ? "Enter your delivery and contact details to complete your order."
+            : "Review your items before placing your order."}
+        </span>
       </header>
 
       {error && <p className="customer-commerce-message error" role="alert">{error}</p>}
@@ -68,55 +105,134 @@ function Cart({ items, onCartChange, onOrderPlaced }) {
           <p>Browse products and add something you like to your cart.</p>
         </section>
       ) : (
-        <div className="customer-cart-layout">
-          <section className="customer-cart-items" aria-label="Cart items">
-            {items.map(({ product, quantity }) => (
-              <article className="customer-cart-item" key={product._id}>
-                <img
-                  src={product.imageUrl || dellLaptop}
-                  alt=""
-                  onError={(event) => {
-                    event.currentTarget.src = dellLaptop;
-                  }}
-                />
-                <div className="customer-cart-item-details">
-                  <span>{product.owner?.storeName || "Shopbyte seller"}</span>
-                  <h2>{product.name}</h2>
-                  <strong>{currency.format(product.price)}</strong>
-                </div>
+        checkingOut ? (
+          <form className="customer-cart-layout customer-checkout-layout" onSubmit={placeOrder}>
+            <section className="customer-checkout-form">
+              <button
+                type="button"
+                className="customer-checkout-back"
+                onClick={() => setCheckingOut(false)}
+              >
+                ← Back to cart
+              </button>
+              <h2>Contact and delivery</h2>
+              <div className="customer-checkout-fields">
                 <label>
-                  Quantity
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    value={quantity}
-                    onChange={(event) =>
-                      updateQuantity(product._id, Number(event.target.value))
-                    }
-                  />
+                  Full name
+                  <input name="fullName" autoComplete="name" maxLength="100" required value={checkout.fullName} onChange={updateCheckout} />
                 </label>
-                <button
-                  type="button"
-                  className="customer-cart-remove"
-                  onClick={() => removeProduct(product._id)}
-                >
-                  Remove
-                </button>
-              </article>
-            ))}
-          </section>
+                <label>
+                  Email address
+                  <input name="email" type="email" autoComplete="email" maxLength="254" required value={checkout.email} onChange={updateCheckout} />
+                </label>
+                <label>
+                  Phone number
+                  <input name="phone" type="tel" autoComplete="tel" maxLength="40" required value={checkout.phone} onChange={updateCheckout} />
+                </label>
+                <label className="customer-checkout-wide">
+                  Street address
+                  <input name="addressLine1" autoComplete="address-line1" maxLength="200" required value={checkout.addressLine1} onChange={updateCheckout} />
+                </label>
+                <label className="customer-checkout-wide">
+                  Apartment, suite, etc. <span>(optional)</span>
+                  <input name="addressLine2" autoComplete="address-line2" maxLength="200" value={checkout.addressLine2} onChange={updateCheckout} />
+                </label>
+                <label>
+                  City
+                  <input name="city" autoComplete="address-level2" maxLength="100" required value={checkout.city} onChange={updateCheckout} />
+                </label>
+                <label>
+                  State / province / region
+                  <input name="region" autoComplete="address-level1" maxLength="100" required value={checkout.region} onChange={updateCheckout} />
+                </label>
+                <label>
+                  Postal code
+                  <input name="postalCode" autoComplete="postal-code" maxLength="20" required value={checkout.postalCode} onChange={updateCheckout} />
+                </label>
+                <label>
+                  Country
+                  <input name="country" autoComplete="country-name" maxLength="100" required value={checkout.country} onChange={updateCheckout} />
+                </label>
+              </div>
+              <fieldset className="customer-payment-methods">
+                <legend>Payment method</legend>
+                {["Cash on delivery", "Card on delivery"].map((method) => (
+                  <label key={method}>
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={method}
+                      checked={checkout.paymentMethod === method}
+                      onChange={updateCheckout}
+                    />
+                    <span>{method}</span>
+                  </label>
+                ))}
+                <p>No payment is collected online. Never enter card details here.</p>
+              </fieldset>
+            </section>
 
-          <aside className="customer-cart-summary">
-            <h2>Order summary</h2>
-            <div><span>Items</span><strong>{items.reduce((sum, item) => sum + item.quantity, 0)}</strong></div>
-            <div className="customer-cart-total"><span>Total</span><strong>{currency.format(total)}</strong></div>
-            <p>Placing this order reserves available stock. No payment is collected.</p>
-            <button type="button" onClick={placeOrder} disabled={submitting}>
-              {submitting ? "Placing order..." : "Place order"}
-            </button>
-          </aside>
-        </div>
+            <aside className="customer-cart-summary">
+              <h2>Order summary</h2>
+              <div><span>Items</span><strong>{items.reduce((sum, item) => sum + item.quantity, 0)}</strong></div>
+              <div className="customer-cart-total"><span>Total</span><strong>{currency.format(total)}</strong></div>
+              <p>Placing this order reserves available stock. Payment is arranged on delivery.</p>
+              <button type="submit" disabled={submitting}>
+                {submitting ? "Placing order..." : "Place order"}
+              </button>
+            </aside>
+          </form>
+        ) : (
+          <div className="customer-cart-layout">
+            <section className="customer-cart-items" aria-label="Cart items">
+              {items.map(({ product, quantity }) => (
+                <article className="customer-cart-item" key={product._id}>
+                  <img
+                    src={product.imageUrl || dellLaptop}
+                    alt=""
+                    onError={(event) => {
+                      event.currentTarget.src = dellLaptop;
+                    }}
+                  />
+                  <div className="customer-cart-item-details">
+                    <span>{product.owner?.storeName || "Shopbyte seller"}</span>
+                    <h2>{product.name}</h2>
+                    <strong>{currency.format(product.price)}</strong>
+                  </div>
+                  <label>
+                    Quantity
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={quantity}
+                      onChange={(event) =>
+                        updateQuantity(product._id, Number(event.target.value))
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="customer-cart-remove"
+                    onClick={() => removeProduct(product._id)}
+                  >
+                    Remove
+                  </button>
+                </article>
+              ))}
+            </section>
+
+            <aside className="customer-cart-summary">
+              <h2>Order summary</h2>
+              <div><span>Items</span><strong>{items.reduce((sum, item) => sum + item.quantity, 0)}</strong></div>
+              <div className="customer-cart-total"><span>Total</span><strong>{currency.format(total)}</strong></div>
+              <p>Review your order, then add delivery details at checkout.</p>
+              <button type="button" onClick={() => setCheckingOut(true)}>
+                Proceed to checkout
+              </button>
+            </aside>
+          </div>
+        )
       )}
     </div>
   );

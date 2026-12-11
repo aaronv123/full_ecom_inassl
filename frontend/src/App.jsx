@@ -322,7 +322,7 @@ function App() {
 
   if (!sessionChecked) {
     return (
-      <main className="signin-page" aria-busy="true">
+      <main className="signin-page app-page-transition" aria-busy="true">
         <p className="session-loader"><span /> Checking your saved session…</p>
       </main>
     );
@@ -350,7 +350,7 @@ function App() {
 
   if (active === "Not found") {
     return (
-      <main className="signin-page">
+      <main className="signin-page app-page-transition">
         <section className="signin-card auth-single-card">
           <div className="signin-form-wrap">
             <h1>Page not found</h1>
@@ -383,31 +383,34 @@ function App() {
           </div>
         )}
         {sessionError && <p className="signin-error" role="alert">{sessionError}</p>}
-        {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
-        {active === "Products" && currentUser?.role === "Customer" && (
-          <CustomerProducts onAddToCart={addToCart} />
-        )}
-        {active === "Inventory" && currentUser?.role !== "Customer" && <Inventory />}
-        {active === "Services" && currentUser?.role === "Customer" && <Services />}
-        {active === "Customers" && currentUser?.role !== "Customer" && <Customers />}
-        {active === "Analytics" && currentUser?.role !== "Customer" && <Analytics />}
-        {active === "Orders" && currentUser?.role !== "Customer" && <Orders />}
-        {active === "Cart" && (
-          currentUser?.role === "Customer" && (
-            <Cart
-              items={cart}
-              onCartChange={saveCart}
-              onOrderPlaced={() => handleNavigate("My orders")}
+        <div className="app-page-transition" key={active}>
+          {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
+          {active === "Products" && currentUser?.role === "Customer" && (
+            <CustomerProducts onAddToCart={addToCart} />
+          )}
+          {active === "Inventory" && currentUser?.role !== "Customer" && <Inventory />}
+          {active === "Services" && currentUser?.role === "Customer" && <Services />}
+          {active === "Customers" && currentUser?.role !== "Customer" && <Customers />}
+          {active === "Analytics" && currentUser?.role !== "Customer" && <Analytics />}
+          {active === "Orders" && currentUser?.role !== "Customer" && <Orders />}
+          {active === "Cart" && (
+            currentUser?.role === "Customer" && (
+              <Cart
+                items={cart}
+                onCartChange={saveCart}
+                user={currentUser}
+                onOrderPlaced={() => handleNavigate("My orders")}
+              />
+            )
+          )}
+          {active === "My orders" && currentUser?.role === "Customer" && <CustomerOrders />}
+          {active === "Profile" && (
+            <Profilesetting
+              onProfileUpdated={setCurrentUser}
+              onAccountDeleted={handleAccountDeleted}
             />
-          )
-        )}
-        {active === "My orders" && currentUser?.role === "Customer" && <CustomerOrders />}
-        {active === "Profile" && (
-          <Profilesetting
-            onProfileUpdated={setCurrentUser}
-            onAccountDeleted={handleAccountDeleted}
-          />
-        )}
+          )}
+        </div>
       </main>
     </div>
   );

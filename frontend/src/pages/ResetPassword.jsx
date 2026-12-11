@@ -45,7 +45,7 @@ function ResetPassword({ onNavigate }) {
   }
 
   return (
-    <main className="signin-page">
+    <main className="signin-page app-page-transition">
       <section className="signin-card auth-single-card" aria-labelledby="reset-title">
         <div className="signin-form-wrap">
           <a className="signin-brand auth-single-brand" href="/signin" aria-label="Shopbyte sign in">

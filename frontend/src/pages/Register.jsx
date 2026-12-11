@@ -54,7 +54,7 @@ function Register({ onNavigate }) {
   }
 
   return (
-    <main className="signin-page">
+    <main className="signin-page app-page-transition">
       <section className="signin-card register-card" aria-labelledby="register-title">
         <div className="signin-welcome">
           <a className="signin-brand" href="/" aria-label="Shopbyte home">

@@ -27,7 +27,7 @@ function LegalInfo({ page, onNavigate }) {
   const content = legalContent[page];
 
   return (
-    <main className="legal-page">
+    <main className="legal-page app-page-transition">
       <article className="legal-card">
         <a className="legal-brand" href="/signin">Shopbyte</a>
         <p className="legal-draft">Starter copy — review before public launch</p>

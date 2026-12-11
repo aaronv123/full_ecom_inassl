@@ -36,3 +36,8 @@
   .catalog-tools input { width: 100%; grid-column: 1 / -1; }
   .product-table .table-row { grid-template-columns: 2fr .7fr .7fr .8fr 1.1fr; }
 }
+
+@media (max-height: 760px) {
+  .catalog,
+  .product-spotlight { min-height: 0; }
+}
