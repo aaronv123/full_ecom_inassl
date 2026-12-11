@@ -1504,6 +1504,41 @@ textarea:focus-visible {
   color: #19271d;
 }
 
+:root[data-theme="light"] .customer-checkout-form {
+  border-color: #dbe8dc;
+  background: #fff;
+  color: #19271d;
+}
+
+:root[data-theme="light"] .customer-checkout-form h2,
+:root[data-theme="light"] .customer-payment-methods legend {
+  color: #1b2b1f;
+}
+
+:root[data-theme="light"] .customer-checkout-back {
+  color: #247d3a;
+}
+
+:root[data-theme="light"] .customer-checkout-fields label,
+:root[data-theme="light"] .customer-payment-methods label,
+:root[data-theme="light"] .customer-payment-methods p {
+  color: #5e6f61;
+}
+
+:root[data-theme="light"] .customer-checkout-fields label span {
+  color: #718273;
+}
+
+:root[data-theme="light"] .customer-checkout-fields input {
+  border-color: #d5e2d6;
+  background: #fff;
+  color: #19271d;
+}
+
+:root[data-theme="light"] .customer-payment-methods {
+  border-color: #dbe8dc;
+}
+
 :root[data-theme="light"] .customer-commerce-heading > p {
   color: #247d3a;
 }
@@ -1526,6 +1561,8 @@ textarea:focus-visible {
 :root[data-theme="light"] .customer-commerce-empty h2,
 :root[data-theme="light"] .customer-cart-item-details h2,
 :root[data-theme="light"] .customer-cart-summary h2,
+:root[data-theme="light"] .customer-cart-item-details strong,
+:root[data-theme="light"] .customer-cart-summary strong,
 :root[data-theme="light"] .customer-order-card strong {
   color: #1b2b1f;
 }
@@ -1660,6 +1697,12 @@ textarea:focus-visible {
 :root[data-theme="light"] .service-card-content button:hover {
   border-color: #7bc78a;
   background: #e2f5e5;
+}
+
+:root[data-theme="light"] .service-notice {
+  border-color: #c9e2cd;
+  background: #edf8ef;
+  color: #276f39;
 }
 
 :root[data-theme="light"] .service-tip-card,
