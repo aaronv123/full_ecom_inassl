@@ -1,13 +1,8 @@
 import { useMemo, useState } from "react";
 import laptopPhoto from "../assets/laptop-feature.avif";
 import dellPhoto from "../assets/dell-xps-13.avif";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "./Products.css";
-
-const currency = new Intl.NumberFormat("en-PH", {
-  style: "currency",
-  currency: "PHP",
-  minimumFractionDigits: 2,
-});
 
 const catalogSections = [
   {
@@ -39,7 +34,7 @@ const catalogSections = [
   },
 ];
 
-function ProductCard({ product, onQuickView }) {
+function ProductCard({ product, onQuickView, formatAmount }) {
   return (
     <article className="store-product-card">
       <div className="store-product-image-wrap">
@@ -58,8 +53,8 @@ function ProductCard({ product, onQuickView }) {
         <h3>{product.name}</h3>
         <p>{product.specs}</p>
         <div className="store-product-pricing">
-          <del>{currency.format(product.originalPrice)}</del>
-          <strong>{currency.format(product.price)}</strong>
+          <del>{formatAmount(product.originalPrice, "PHP")}</del>
+          <strong>{formatAmount(product.price, "PHP")}</strong>
         </div>
       </div>
     </article>
@@ -67,6 +62,7 @@ function ProductCard({ product, onQuickView }) {
 }
 
 function Products() {
+  const { formatAmount } = useCurrency();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [quickViewProduct, setQuickViewProduct] = useState(null);
@@ -156,6 +152,7 @@ function Products() {
                     key={product.id}
                     product={product}
                     onQuickView={setQuickViewProduct}
+                    formatAmount={formatAmount}
                   />
                 ))}
               </div>
@@ -199,8 +196,8 @@ function Products() {
               <p>{quickViewProduct.specs}</p>
               <span className="store-stock-note">Available</span>
               <div className="store-product-pricing">
-                <del>{currency.format(quickViewProduct.originalPrice)}</del>
-                <strong>{currency.format(quickViewProduct.price)}</strong>
+                <del>{formatAmount(quickViewProduct.originalPrice, "PHP")}</del>
+                <strong>{formatAmount(quickViewProduct.price, "PHP")}</strong>
               </div>
               <div className="store-quick-actions">
                 <button type="button" className="store-secondary-button" onClick={() => setQuickViewProduct(null)}>
@@ -335,7 +332,7 @@ function Products() {
                 <p>{checkoutProduct.specs}</p>
                 <div className="store-summary-total">
                   <span>Total</span>
-                  <strong>{currency.format(checkoutProduct.price)}</strong>
+                  <strong>{formatAmount(checkoutProduct.price, "PHP")}</strong>
                 </div>
                 <p className="store-order-note">
                   The order will be saved to your buyer account. Wallet payments stay pending until provider checkout is connected.

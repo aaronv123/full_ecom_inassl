@@ -3,13 +3,14 @@ import { apiRequest } from "../api.js";
 import CrudDialog from "../components/CrudDialog.jsx";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "../components/Crud.css";
 import "./Orders.css";
 
 const statuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
-const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 function Orders() {
+  const { formatMoney } = useCurrency();
   const {
     items: orders,
     loading,
@@ -50,7 +51,7 @@ function Orders() {
         type: "select",
         options: products.map((product) => ({
           value: product._id,
-          label: `${product.name} (${currency.format(product.price)})`,
+          label: `${product.name} (${formatMoney(product.price)})`,
         })),
       },
       { name: "quantity", label: "Quantity", type: "number", min: 1, step: "1", defaultValue: 1 },
@@ -62,7 +63,7 @@ function Orders() {
         defaultValue: "Processing",
       },
     ],
-    [orderCustomers, products]
+    [formatMoney, orderCustomers, products]
   );
   const visibleOrders = useMemo(
     () =>
@@ -165,7 +166,7 @@ function Orders() {
           value={countByStatus("Out for delivery")}
           caption="Awaiting customer confirmation"
         />
-        <Metric label="Revenue" value={currency.format(totalRevenue)} caption="Excludes cancelled orders" />
+        <Metric label="Revenue" value={formatMoney(totalRevenue)} caption="Excludes cancelled orders" />
       </section>
       {requestError && <p className="crud-message error" role="alert">{requestError}</p>}
       {!dependenciesLoading && !dependenciesReady && !customersError && !productsError && (
@@ -198,7 +199,7 @@ function Orders() {
                     : `${order.product?.name || "Unavailable"} × ${order.quantity}`}
                 </span>
                 <span>{new Date(order.createdAt).toLocaleDateString()}</span>
-                <span>{currency.format(order.total)}</span>
+                <span>{formatMoney(order.total)}</span>
                 <span className={`status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
                   {order.status}
                   {order.cancellationRequestStatus === "Pending" && (

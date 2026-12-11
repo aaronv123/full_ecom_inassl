@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import CrudDialog from "../components/CrudDialog.jsx";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "../components/Crud.css";
 import "./Customers.css";
 
@@ -10,9 +11,8 @@ const customerFields = [
   { name: "email", label: "Email address", type: "email", maxLength: 254 },
   { name: "phone", label: "Phone", required: false, maxLength: 40 },
 ];
-const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
 function Customers() {
+  const { formatMoney } = useCurrency();
   const {
     items: customers,
     loading,
@@ -102,7 +102,7 @@ function Customers() {
         <Metric label="Total customers" value={customers.length} caption="Your customer directory" />
         <Metric label="Customers with orders" value={orderStats.size} caption="Based on saved orders" />
         <Metric label="Total orders" value={orders.length} caption="Across all customers" />
-        <Metric label="Lifetime sales" value={currency.format(lifetimeSales)} caption="Excludes cancelled orders" />
+        <Metric label="Lifetime sales" value={formatMoney(lifetimeSales)} caption="Excludes cancelled orders" />
       </section>
       {requestError && <p className="crud-message error" role="alert">{requestError}</p>}
       <section className="customers-layout">
@@ -131,7 +131,7 @@ function Customers() {
                       <small>{customer.email}{customer.phone ? ` · ${customer.phone}` : ""}</small>
                     </span>
                     <span>{stats.count}</span>
-                    <span>{currency.format(stats.spent)}</span>
+                    <span>{formatMoney(stats.spent)}</span>
                     <span>{stats.latest ? new Date(stats.latest.createdAt).toLocaleDateString() : "—"}</span>
                     <span className={`customer-type ${customerType.toLowerCase()}`}>{customerType}</span>
                     <span className="crud-row-actions">
@@ -162,7 +162,7 @@ function Customers() {
               <small>{spotlightCustomer.phone || "Customer since"} · {new Date(spotlightCustomer.createdAt).toLocaleDateString()}</small>
               <div className="customer-stats">
                 <span><strong>{spotlightStats.count}</strong><small>Total orders</small></span>
-                <span><strong>{currency.format(spotlightStats.spent)}</strong><small>Lifetime spend</small></span>
+                <span><strong>{formatMoney(spotlightStats.spent)}</strong><small>Lifetime spend</small></span>
               </div>
               <b>Latest purchase</b>
               {spotlightStats.latest ? (
@@ -175,7 +175,7 @@ function Customers() {
                       : spotlightStats.latest.product?.name || "Product"}
                   </p>
                   <small>{new Date(spotlightStats.latest.createdAt).toLocaleDateString()}</small>
-                  <p>{spotlightStats.latest.status} · {currency.format(spotlightStats.latest.total)}</p>
+                  <p>{spotlightStats.latest.status} · {formatMoney(spotlightStats.latest.total)}</p>
                 </>
               ) : <p>No orders yet.</p>}
             </>

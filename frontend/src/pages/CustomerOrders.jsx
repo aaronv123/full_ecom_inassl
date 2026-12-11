@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "./CustomerCommerce.css";
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 function CustomerOrders() {
+  const { formatMoney } = useCurrency();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -114,13 +111,13 @@ function CustomerOrders() {
               }]).map((item, index) => (
                 <div key={`${item.product?._id || index}-${index}`}>
                   <span>{item.product?.name || "Product"} × {item.quantity}</span>
-                  <span>{currency.format(item.unitPrice * item.quantity)}</span>
+                  <span>{formatMoney(item.unitPrice * item.quantity)}</span>
                 </div>
               ))}
             </div>
             <footer>
               <span>Order total</span>
-              <strong>{currency.format(order.total)}</strong>
+              <strong>{formatMoney(order.total)}</strong>
             </footer>
             {order.status === "Out for delivery" && (
               <button

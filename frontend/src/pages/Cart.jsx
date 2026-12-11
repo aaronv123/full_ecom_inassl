@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { apiRequest } from "../api.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "./CustomerCommerce.css";
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 function Cart({ items, onCartChange, onOrderPlaced }) {
+  const { formatMoney } = useCurrency();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -82,7 +79,7 @@ function Cart({ items, onCartChange, onOrderPlaced }) {
                 <div className="customer-cart-item-details">
                   <span>{product.owner?.storeName || "Shopbyte seller"}</span>
                   <h2>{product.name}</h2>
-                  <strong>{currency.format(product.price)}</strong>
+                  <strong>{formatMoney(product.price)}</strong>
                 </div>
                 <label>
                   Quantity
@@ -110,7 +107,7 @@ function Cart({ items, onCartChange, onOrderPlaced }) {
           <aside className="customer-cart-summary">
             <h2>Order summary</h2>
             <div><span>Items</span><strong>{items.reduce((sum, item) => sum + item.quantity, 0)}</strong></div>
-            <div className="customer-cart-total"><span>Total</span><strong>{currency.format(total)}</strong></div>
+            <div className="customer-cart-total"><span>Total</span><strong>{formatMoney(total)}</strong></div>
             <p>Placing this order reserves available stock. No payment is collected.</p>
             <button type="button" onClick={placeOrder} disabled={submitting}>
               {submitting ? "Placing order..." : "Place order"}

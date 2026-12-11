@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
+import { useCurrency } from "../contexts/useCurrency.js";
 import {
-  currency,
   getMonthRange,
   ordersBetween,
   revenueForOrders,
@@ -10,6 +10,7 @@ import "./Home.css";
 import laptopPhoto from "../assets/laptop-feature.avif";
 
 function Home({ onNavigate, user }) {
+  const { formatMoney } = useCurrency();
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState("");
   const [rewardsMessage, setRewardsMessage] = useState("");
@@ -74,7 +75,7 @@ function Home({ onNavigate, user }) {
             {snapshotError && <p className="seller-snapshot-error" role="alert">{snapshotError}</p>}
             {loading && <p className="seller-snapshot-message">Loading store data…</p>}
             <div className="seller-snapshot">
-              <div><strong>{currentSnapshot ? currency.format(currentSnapshot.revenue) : "—"}</strong><small>Revenue this month</small></div>
+              <div><strong>{currentSnapshot ? formatMoney(currentSnapshot.revenue) : "—"}</strong><small>Revenue this month</small></div>
               <div><strong>{currentSnapshot ? currentSnapshot.orders : "—"}</strong><small>Orders this month</small></div>
               <div><strong>{currentSnapshot ? currentSnapshot.unitsInStock : "—"}</strong><small>Units in stock</small></div>
             </div>

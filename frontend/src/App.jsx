@@ -16,6 +16,7 @@ import CustomerProducts from "./pages/CustomerProducts.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import LegalInfo from "./pages/LegalInfo.jsx";
+import CurrencyTools from "./components/CurrencyTools.jsx";
 
 const pageRoutes = {
   "Sign in": "/",
@@ -373,6 +374,7 @@ function App() {
         user={currentUser}
         cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
       />
+      <CurrencyTools />
 
       <main>
         {notice && (
