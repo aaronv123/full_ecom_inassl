@@ -1,6 +1,5 @@
 import { useCrudResource } from "../hooks/useCrudResource.js";
 import {
-  currency,
   getBestSellingProducts,
   getMonthRange,
   getMonthRevenueBuckets,
@@ -8,6 +7,8 @@ import {
   ordersBetween,
   revenueForOrders,
 } from "../utils/storeMetrics.js";
+import { useCurrency } from "../contexts/useCurrency.js";
+import { convertCurrency, exchangeRateLabel } from "../utils/currency.js";
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import "./Analytics.css";
 
@@ -20,6 +21,7 @@ function percentageChange(current, previous) {
 }
 
 function Analytics() {
+  const { displayCurrency, formatMoney } = useCurrency();
   const { items: orders, loading, error: ordersError } = useCrudResource("/api/orders");
   const now = new Date();
   const { start: monthStart, end: nextMonthStart, previousStart } = getMonthRange(now);
@@ -38,13 +40,19 @@ function Analytics() {
   function exportReport() {
     const rows = [
       ["Metric", "Value"],
-      ["Revenue this month", revenue.toFixed(2)],
+      ["Currency", displayCurrency],
+      ["Exchange rate", exchangeRateLabel],
+      [`Revenue this month (${displayCurrency})`, convertCurrency(revenue, "USD", displayCurrency).toFixed(2)],
       ["Orders this month", monthOrders.length],
-      ["Average order value", averageOrderValue.toFixed(2)],
+      [`Average order value (${displayCurrency})`, convertCurrency(averageOrderValue, "USD", displayCurrency).toFixed(2)],
       ["Returning customer rate", `${returningCustomers.rate}%`],
       [],
-      ["Best-selling product", "Units sold", "Revenue"],
-      ...bestSellers.map((product) => [product.name, product.units, product.revenue.toFixed(2)]),
+      ["Best-selling product", "Units sold", `Revenue (${displayCurrency})`],
+      ...bestSellers.map((product) => [
+        product.name,
+        product.units,
+        convertCurrency(product.revenue, "USD", displayCurrency).toFixed(2),
+      ]),
     ];
     const csv = rows.map((row) =>
       row.map((value) => {
@@ -75,12 +83,12 @@ function Analytics() {
       <section className="metric-grid">
         <Metric
           label="Revenue this month"
-          value={currency.format(revenue)}
+          value={formatMoney(revenue)}
           change={percentageChange(revenue, previousRevenue)}
           caption="vs. last month"
         />
         <Metric label="Orders this month" value={monthOrders.length} caption={`${billableOrders.length} non-cancelled`} />
-        <Metric label="Average order value" value={currency.format(averageOrderValue)} caption="Non-cancelled orders" />
+        <Metric label="Average order value" value={formatMoney(averageOrderValue)} caption="Non-cancelled orders" />
         <Metric
           label="Returning customer rate"
           value={`${returningCustomers.rate}%`}
@@ -90,13 +98,13 @@ function Analytics() {
       <section className="analytics-layout">
         <Panel
           title="Revenue performance"
-          caption={`${new Intl.DateTimeFormat("en-US", { month: "long" }).format(now)} · ${currency.format(revenue)}`}
+          caption={`${new Intl.DateTimeFormat("en-US", { month: "long" }).format(now)} · ${formatMoney(revenue)}`}
           className="revenue analytics-chart"
         >
           <div className="analytics-bars">
             {revenueBuckets.map((bucket) => (
               <div className={bucket.isCurrent ? "current" : ""} key={bucket.label}>
-                <strong>{currency.format(bucket.amount)}</strong>
+                <strong>{formatMoney(bucket.amount)}</strong>
                 <i style={{ height: bucket.amount ? `${Math.max(7, (bucket.amount / maxRevenue) * 100)}%` : "0%" }} />
                 <span>{bucket.label}</span>
               </div>
@@ -130,7 +138,7 @@ function Analytics() {
               <div className="table-row" key={product.id}>
                 <span>{product.name}</span>
                 <span>{product.units}</span>
-                <span>{currency.format(product.revenue)}</span>
+                <span>{formatMoney(product.revenue)}</span>
               </div>
             ))}
           </div>

@@ -2,15 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../api.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
 import productCategories from "../utils/productCategories.js";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "./Products.css";
 import "./CustomerProducts.css";
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 function CustomerProducts({ onAddToCart }) {
+  const { formatMoney } = useCurrency();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -145,7 +142,7 @@ function CustomerProducts({ onAddToCart }) {
                   Sold by {product.owner?.storeName || "Shopbyte seller"}
                 </span>
                 <div className="customer-product-buy">
-                  <strong>{currency.format(product.price)}</strong>
+                  <strong>{formatMoney(product.price)}</strong>
                   <button
                     type="button"
                     onClick={() => {

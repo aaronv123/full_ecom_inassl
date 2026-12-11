@@ -11,6 +11,17 @@
       rel="stylesheet"
     />
     <title>Shopbyte</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("shopbyte-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+          document.documentElement.style.colorScheme = savedTheme;
+        }
+      } catch (error) {
+        console.error("Could not restore the color theme preference.", error);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

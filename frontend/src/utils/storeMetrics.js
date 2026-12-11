@@ -1,8 +1,3 @@
-export const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 export function getMonthRange(date = new Date()) {
   return {
     start: new Date(date.getFullYear(), date.getMonth(), 1),

@@ -1,12 +1,12 @@
 import { Metric, Panel } from "../components/DashboardParts.jsx";
 import { useCrudResource } from "../hooks/useCrudResource.js";
 import {
-  currency,
   getMonthRange,
   getMonthRevenueBuckets,
   ordersBetween,
   revenueForOrders,
 } from "../utils/storeMetrics.js";
+import { useCurrency } from "../contexts/useCurrency.js";
 import "./Dashboard.css";
 
 function percentageChange(current, previous) {
@@ -16,6 +16,7 @@ function percentageChange(current, previous) {
 }
 
 function Dashboard({ onNavigate }) {
+  const { formatMoney } = useCurrency();
   const {
     items: orders,
     loading: ordersLoading,
@@ -94,7 +95,7 @@ function Dashboard({ onNavigate }) {
       <section className="metric-grid">
         <Metric
           label="Revenue this month"
-          value={currency.format(currentRevenue)}
+          value={formatMoney(currentRevenue)}
           change={percentageChange(currentRevenue, previousRevenue)}
           caption="vs. last month"
         />
@@ -111,7 +112,7 @@ function Dashboard({ onNavigate }) {
           <div className="week-chart">
             {weeks.map((week) => (
               <div className={`week-column${week.isCurrent ? " current" : ""}`} key={week.label}>
-                <strong>{currency.format(week.amount)}</strong>
+                <strong>{formatMoney(week.amount)}</strong>
                 <div className="week-track">
                   <i style={{ height: week.amount ? `${Math.max(7, (week.amount / maxWeeklyRevenue) * 100)}%` : "0%" }} />
                 </div>
@@ -151,7 +152,7 @@ function Dashboard({ onNavigate }) {
                         ).join(", ")
                       : `${order.product?.name || "Unavailable"} · ${order.quantity} unit(s)`}
                   </span>
-                  <span>{currency.format(order.total)}</span>
+                  <span>{formatMoney(order.total)}</span>
                   <span className={`status ${order.status.toLowerCase()}`}>{order.status}</span>
                 </div>
               ))}
