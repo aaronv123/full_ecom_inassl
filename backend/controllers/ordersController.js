@@ -338,25 +338,31 @@ async function createCustomerOrders(req, res, next) {
   }
 
   const checkoutAddress = checkout?.address;
+  const phone = typeof checkout?.phone === "string" ? checkout.phone.trim() : "";
+  const phoneDigitCount = phone.replace(/\D/g, "").length;
   const requiredCheckoutFields = [
-    [checkout?.fullName, 100],
-    [checkout?.email, 254],
-    [checkout?.phone, 40],
-    [checkoutAddress?.line1, 200],
-    [checkoutAddress?.city, 100],
-    [checkoutAddress?.region, 100],
-    [checkoutAddress?.postalCode, 20],
-    [checkoutAddress?.country, 100],
+    [checkout?.fullName, 2, 100],
+    [checkout?.email, 3, 254],
+    [phone, 7, 20],
+    [checkoutAddress?.line1, 3, 200],
+    [checkoutAddress?.city, 2, 100],
+    [checkoutAddress?.region, 2, 100],
+    [checkoutAddress?.postalCode, 2, 20],
+    [checkoutAddress?.country, 2, 100],
   ];
   if (
     requiredCheckoutFields.some(
-      ([value, maxLength]) =>
+      ([value, minLength, maxLength]) =>
         typeof value !== "string" ||
-        !value.trim() ||
+        value.trim().length < minLength ||
         value.trim().length > maxLength
     ) ||
     (checkoutAddress?.line2 !== undefined &&
       (typeof checkoutAddress.line2 !== "string" || checkoutAddress.line2.trim().length > 200)) ||
+    !/^\+?[0-9][0-9\s()-]*$/.test(phone) ||
+    phoneDigitCount < 7 ||
+    phoneDigitCount > 15 ||
+    !/^[A-Za-z0-9][A-Za-z0-9 -]{0,18}[A-Za-z0-9]$/.test(checkoutAddress?.postalCode?.trim() || "") ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkout?.email?.trim() || "") ||
     !["Cash on delivery", "Card on delivery"].includes(checkout?.paymentMethod)
   ) {

@@ -2,21 +2,40 @@ import mongoose from "mongoose";
 
 const checkoutAddressSchema = new mongoose.Schema(
   {
-    line1: { type: String, required: true, trim: true, maxlength: 200 },
+    line1: { type: String, required: true, trim: true, minlength: 3, maxlength: 200 },
     line2: { type: String, trim: true, maxlength: 200, default: "" },
-    city: { type: String, required: true, trim: true, maxlength: 100 },
-    region: { type: String, required: true, trim: true, maxlength: 100 },
-    postalCode: { type: String, required: true, trim: true, maxlength: 20 },
-    country: { type: String, required: true, trim: true, maxlength: 100 },
+    city: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
+    region: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
+    postalCode: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 20,
+      match: /^[A-Za-z0-9][A-Za-z0-9 -]{0,18}[A-Za-z0-9]$/,
+    },
+    country: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
   },
   { _id: false }
 );
 
 const checkoutDetailsSchema = new mongoose.Schema(
   {
-    fullName: { type: String, required: true, trim: true, maxlength: 100 },
-    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
-    phone: { type: String, required: true, trim: true, maxlength: 40 },
+    fullName: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
+    email: { type: String, required: true, trim: true, lowercase: true, minlength: 3, maxlength: 254 },
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 20,
+      validate: {
+        validator: (value) => {
+          const digitCount = value.replace(/\D/g, "").length;
+          return /^\+?[0-9][0-9\s()-]*$/.test(value) && digitCount >= 7 && digitCount <= 15;
+        },
+        message: "Phone number must contain 7 to 15 digits.",
+      },
+    },
     address: { type: checkoutAddressSchema, required: true },
     paymentMethod: {
       type: String,

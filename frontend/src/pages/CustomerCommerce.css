@@ -155,10 +155,25 @@
 
 .customer-checkout-layout { align-items: start; }
 .customer-checkout-form {
+  position: relative;
+  overflow: hidden;
   border: 1px solid #294232;
   border-radius: 8px;
   background: #0b170e;
-  padding: 18px;
+  padding: 29px 18px 18px;
+}
+.customer-checkout-form::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11px;
+  background: repeating-linear-gradient(
+    135deg,
+    #d43b47 0 7px,
+    #f8f2e7 7px 14px,
+    #2c5e87 14px 21px,
+    #f8f2e7 21px 28px
+  );
+  content: "";
 }
 .customer-checkout-back {
   margin: 0 0 18px;

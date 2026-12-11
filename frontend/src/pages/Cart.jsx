@@ -132,6 +132,7 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                 <input
                   name="fullName"
                   autoComplete="name"
+                  minLength="2"
                   maxLength="100"
                   required
                   value={checkout.fullName}
@@ -144,6 +145,7 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  minLength="3"
                   maxLength="254"
                   required
                   value={checkout.email}
@@ -156,7 +158,10 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
-                  maxLength="40"
+                  minLength="7"
+                  maxLength="20"
+                  pattern="\\+?[0-9][0-9 ()-]*"
+                  title="Enter 7 to 15 digits. Spaces, parentheses, hyphens, and a leading + are allowed."
                   required
                   value={checkout.phone}
                   onChange={updateCheckout}
@@ -167,6 +172,7 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                 <input
                   name="addressLine1"
                   autoComplete="address-line1"
+                  minLength="3"
                   maxLength="200"
                   required
                   value={checkout.addressLine1}
@@ -188,6 +194,7 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                 <input
                   name="city"
                   autoComplete="address-level2"
+                  minLength="2"
                   maxLength="100"
                   required
                   value={checkout.city}
@@ -199,6 +206,7 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                 <input
                   name="region"
                   autoComplete="address-level1"
+                  minLength="2"
                   maxLength="100"
                   required
                   value={checkout.region}
@@ -210,7 +218,10 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                 <input
                   name="postalCode"
                   autoComplete="postal-code"
+                  minLength="2"
                   maxLength="20"
+                  pattern="[A-Za-z0-9][A-Za-z0-9 -]{0,18}[A-Za-z0-9]"
+                  title="Use 2 to 20 letters, numbers, spaces, or hyphens."
                   required
                   value={checkout.postalCode}
                   onChange={updateCheckout}
@@ -221,6 +232,7 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                 <input
                   name="country"
                   autoComplete="country-name"
+                  minLength="2"
                   maxLength="100"
                   required
                   value={checkout.country}
