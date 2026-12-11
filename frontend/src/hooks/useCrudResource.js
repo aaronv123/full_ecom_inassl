@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
 
+function announce(message) {
+  window.dispatchEvent(new CustomEvent("shopbyte-notice", { detail: message }));
+}
+
 export function useCrudResource(path) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +44,7 @@ export function useCrudResource(path) {
     async (values) => {
       const item = await apiRequest(path, { method: "POST", body: values });
       await load();
+      announce("Record created.");
       return item;
     },
     [load, path]
@@ -49,6 +54,7 @@ export function useCrudResource(path) {
     async (id, values) => {
       const item = await apiRequest(`${path}/${id}`, { method: "PUT", body: values });
       await load();
+      announce("Changes saved.");
       return item;
     },
     [load, path]
@@ -58,6 +64,7 @@ export function useCrudResource(path) {
     async (id) => {
       await apiRequest(`${path}/${id}`, { method: "DELETE" });
       await load();
+      announce("Record deleted.");
     },
     [load, path]
   );
