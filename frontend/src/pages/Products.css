@@ -2,9 +2,7 @@
   min-height: calc(100vh - 56px);
   padding: 22px;
   color: #f3f6f3;
-  background:
-    linear-gradient(rgba(0, 0, 0, .48), rgba(0, 0, 0, .48)),
-    url("../assets/green-bg.png") center / cover fixed;
+  background: #07100a;
 }
 
 .storefront-content {
