@@ -224,6 +224,10 @@ textarea:focus-visible {
   border-bottom-color: var(--mist-border);
 }
 
+.crud-table-wrap .table-head {
+  background: var(--mist-surface);
+}
+
 .status,
 .status.processing {
   background: rgba(84, 241, 125, .12);
