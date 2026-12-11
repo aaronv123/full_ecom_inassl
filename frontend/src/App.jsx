@@ -17,6 +17,7 @@ import ResetPassword from "./pages/ResetPassword.jsx";
 import LegalInfo from "./pages/LegalInfo.jsx";
 import CurrencyTools from "./components/CurrencyTools.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
+import { getCartQuantityLimit } from "./utils/cartQuantityLimit.js";
 
 const pageRoutes = {
   "Sign in": "/",
@@ -292,7 +293,18 @@ function App() {
   }
 
   function addToCart(product) {
+    const quantityLimit = getCartQuantityLimit(product.stock);
     const existing = cart.find((item) => item.product._id === product._id);
+    if (quantityLimit === 0 || (existing && existing.quantity >= quantityLimit)) {
+      const message = quantityLimit === 0
+        ? `${product.name} is out of stock.`
+        : quantityLimit === 100 && product.stock > 100
+          ? "Cart quantity limit reached."
+          : `Only ${quantityLimit} unit${quantityLimit === 1 ? "" : "s"} of ${product.name} available.`;
+      window.dispatchEvent(new CustomEvent("shopbyte-notice", { detail: message }));
+      return false;
+    }
+
     const nextCart = existing
       ? cart.map((item) =>
           item.product._id === product._id
@@ -304,6 +316,7 @@ function App() {
     window.dispatchEvent(
       new CustomEvent("shopbyte-notice", { detail: `${product.name} added to cart.` })
     );
+    return true;
   }
 
   function handleAccountDeleted() {
@@ -418,7 +431,7 @@ function App() {
         <div className="app-page-transition" key={active}>
           {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
           {active === "Products" && currentUser?.role === "Customer" && (
-            <CustomerProducts onAddToCart={addToCart} />
+            <CustomerProducts onAddToCart={addToCart} cart={cart} />
           )}
           {active === "Inventory" && currentUser?.role !== "Customer" && <Inventory />}
           {active === "Services" && currentUser?.role === "Customer" && <Services />}

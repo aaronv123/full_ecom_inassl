@@ -70,7 +70,7 @@ function Analytics() {
   }
 
   return (
-    <div className="page">
+    <div className="page" aria-busy={loading}>
       <div className="page-title">
         <div>
           <h1>Turn insights into next sales.</h1>
@@ -79,7 +79,6 @@ function Analytics() {
         <button className="small-button" onClick={exportReport}>Export report</button>
       </div>
       {requestError && <p className="crud-message error" role="alert">{requestError}</p>}
-      {loading && <p className="crud-message">Loading analytics…</p>}
       <section className="metric-grid">
         <Metric
           label="Revenue this month"

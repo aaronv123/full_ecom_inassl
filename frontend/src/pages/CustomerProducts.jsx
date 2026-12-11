@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../api.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
 import productCategories from "../utils/productCategories.js";
+import { getCartQuantityLimit } from "../utils/cartQuantityLimit.js";
 import { useCurrency } from "../contexts/useCurrency.js";
 import "./Products.css";
 import "./CustomerProducts.css";
 
-function CustomerProducts({ onAddToCart }) {
+function CustomerProducts({ onAddToCart, cart }) {
   const { formatMoney } = useCurrency();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,38 +126,54 @@ function CustomerProducts({ onAddToCart }) {
         )}
 
         <div className="customer-product-grid">
-          {visibleProducts.map((product) => (
-            <article className="customer-product-card" key={product._id}>
-              <img
-                src={product.imageUrl || dellLaptop}
-                alt={product.name}
-                onError={(event) => {
-                  event.currentTarget.src = dellLaptop;
-                }}
-              />
-              <div className="customer-product-details">
-                <span className="customer-product-category">{product.category}</span>
-                <h2>{product.name}</h2>
-                <p>{product.description || "Available from a Shopbyte seller."}</p>
-                <span className="customer-product-seller">
-                  Sold by {product.owner?.storeName || "Shopbyte seller"}
-                </span>
-                <div className="customer-product-buy">
-                  <strong>{formatMoney(product.price)}</strong>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onAddToCart(product);
-                      setNotice(`${product.name} added to your cart.`);
-                    }}
-                  >
-                    Add to cart
-                  </button>
+          {visibleProducts.map((product) => {
+            const quantityInCart = cart.find(
+              (item) => item.product._id === product._id
+            )?.quantity || 0;
+            const quantityLimit = getCartQuantityLimit(product.stock);
+            const stockLimitReached = quantityLimit === 0 || quantityInCart >= quantityLimit;
+            return (
+              <article className="customer-product-card" key={product._id}>
+                <img
+                  src={product.imageUrl || dellLaptop}
+                  alt={product.name}
+                  onError={(event) => {
+                    event.currentTarget.src = dellLaptop;
+                  }}
+                />
+                <div className="customer-product-details">
+                  <span className="customer-product-category">{product.category}</span>
+                  <h2>{product.name}</h2>
+                  <p>{product.description || "Available from a Shopbyte seller."}</p>
+                  <span className="customer-product-seller">
+                    Sold by {product.owner?.storeName || "Shopbyte seller"}
+                  </span>
+                  <div className="customer-product-buy">
+                    <strong>{formatMoney(product.price)}</strong>
+                    <button
+                      type="button"
+                      disabled={stockLimitReached}
+                      onClick={() => {
+                        const added = onAddToCart(product);
+                        setNotice(
+                          added
+                            ? `${product.name} added to your cart.`
+                            : quantityLimit === 100 && product.stock > 100
+                              ? "Cart quantity limit reached."
+                              : `Only ${quantityLimit} unit${quantityLimit === 1 ? "" : "s"} of ${product.name} available.`
+                        );
+                      }}
+                    >
+                      {stockLimitReached
+                        ? quantityLimit === 0 ? "Out of stock" : "Stock limit reached"
+                        : "Add to cart"}
+                    </button>
+                  </div>
+                  <span className="customer-product-stock">{product.stock} in stock</span>
                 </div>
-                <span className="customer-product-stock">{product.stock} in stock</span>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>

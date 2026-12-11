@@ -2,6 +2,7 @@ import { useState } from "react";
 import { apiRequest } from "../api.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
 import { useCurrency } from "../contexts/useCurrency.js";
+import { getCartQuantityLimit } from "../utils/cartQuantityLimit.js";
 import "./CustomerCommerce.css";
 
 function Cart({ items, onCartChange, onOrderPlaced, user }) {
@@ -26,12 +27,25 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
+  const stockLimitExceeded = items.some(
+    ({ product, quantity }) => quantity > getCartQuantityLimit(product.stock)
+  );
 
   function updateQuantity(productId, quantity) {
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) return;
     onCartChange(
       items.map((item) =>
-        item.product._id === productId ? { ...item, quantity } : item
+        item.product._id === productId
+          ? {
+              ...item,
+              quantity: Math.max(
+                1,
+                Math.min(
+                  Number.isFinite(quantity) ? Math.floor(quantity) : 1,
+                  getCartQuantityLimit(item.product.stock)
+                )
+              ),
+            }
+          : item
       )
     );
   }
@@ -243,7 +257,12 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
               <strong>{formatMoney(total)}</strong>
             </div>
             <p>Placing this order reserves available stock. Payment is arranged on delivery.</p>
-            <button type="submit" disabled={submitting}>
+            {stockLimitExceeded && (
+              <p className="customer-commerce-message error" role="alert">
+                Reduce quantities to match available stock, or remove unavailable items.
+              </p>
+            )}
+            <button type="submit" disabled={submitting || stockLimitExceeded}>
               {submitting ? "Placing order..." : "Place order"}
             </button>
           </aside>
@@ -270,8 +289,9 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
                   <input
                     type="number"
                     min="1"
-                    max="100"
+                    max={getCartQuantityLimit(product.stock)}
                     value={quantity}
+                    disabled={getCartQuantityLimit(product.stock) === 0}
                     onChange={(event) =>
                       updateQuantity(product._id, Number(event.target.value))
                     }
