@@ -12,6 +12,7 @@ import Profilesetting from "./pages/Profilesetting.jsx";
 import Cart from "./pages/Cart.jsx";
 import CustomerOrders from "./pages/CustomerOrders.jsx";
 import CustomerProducts from "./pages/CustomerProducts.jsx";
+import Appointments from "./pages/Appointments.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import LegalInfo from "./pages/LegalInfo.jsx";
@@ -35,6 +36,8 @@ const pageRoutes = {
   Services: "/services",
   Cart: "/cart",
   "My orders": "/my-orders",
+  Appointments: "/appointments",
+  "My appointments": "/my-appointments",
   Profile: "/profile",
 };
 
@@ -53,15 +56,25 @@ const protectedPages = new Set([
   "Orders",
   "Cart",
   "My orders",
+  "Appointments",
+  "My appointments",
   "Profile",
 ]);
-const customerPages = new Set(["Products", "Services", "Cart", "My orders", "Profile"]);
+const customerPages = new Set([
+  "Products",
+  "Services",
+  "Cart",
+  "My orders",
+  "My appointments",
+  "Profile",
+]);
 const sellerPages = new Set([
   "Dashboard",
   "Inventory",
   "Customers",
   "Analytics",
   "Orders",
+  "Appointments",
   "Profile",
 ]);
 
@@ -434,7 +447,9 @@ function App() {
             <CustomerProducts onAddToCart={addToCart} cart={cart} />
           )}
           {active === "Inventory" && currentUser?.role !== "Customer" && <Inventory />}
-          {active === "Services" && currentUser?.role === "Customer" && <Services />}
+          {active === "Services" && currentUser?.role === "Customer" && (
+            <Services onNavigate={handleNavigate} />
+          )}
           {active === "Customers" && currentUser?.role !== "Customer" && <Customers />}
           {active === "Analytics" && currentUser?.role !== "Customer" && <Analytics />}
           {active === "Orders" && currentUser?.role !== "Customer" && <Orders />}
@@ -449,6 +464,9 @@ function App() {
             )
           )}
           {active === "My orders" && currentUser?.role === "Customer" && <CustomerOrders />}
+          {(active === "Appointments" || active === "My appointments") && (
+            <Appointments user={currentUser} onNavigate={handleNavigate} />
+          )}
           {active === "Profile" && (
             <Profilesetting
               onProfileUpdated={setCurrentUser}

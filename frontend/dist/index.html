@@ -4,9 +4,26 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <title>Shopbyte</title>
-    <script type="module" crossorigin src="/assets/index-DHUuA6TE.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DPxww3H2.css">
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("shopbyte-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+          document.documentElement.style.colorScheme = savedTheme;
+        }
+      } catch (error) {
+        console.error("Could not restore the color theme preference.", error);
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-HQRNlBHk.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Dn4dXRZT.css">
   </head>
   <body>
     <div id="root"></div>

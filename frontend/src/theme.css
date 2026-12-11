@@ -1359,6 +1359,159 @@ textarea:focus-visible {
   color: #19271d;
 }
 
+:root[data-theme="light"] .services-page,
+:root[data-theme="light"] .appointments-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(86, 207, 111, .12), transparent 50%),
+    #f3f8f3;
+  color: #19271d;
+}
+
+:root[data-theme="light"] .service-card,
+:root[data-theme="light"] .appointment-card,
+:root[data-theme="light"] .appointments-empty {
+  border-color: #d7e5d9;
+  background: linear-gradient(145deg, #fff, #f8fcf8);
+  box-shadow: 0 10px 24px rgba(27, 57, 34, .07);
+}
+
+:root[data-theme="light"] .service-card-content h2,
+:root[data-theme="light"] .appointment-card-header h2,
+:root[data-theme="light"] .appointments-empty h2 {
+  color: #19271d;
+}
+
+:root[data-theme="light"] .service-card-content p,
+:root[data-theme="light"] .appointments-heading > p:last-child,
+:root[data-theme="light"] .appointment-details-grid span:not(.appointment-detail-label),
+:root[data-theme="light"] .appointment-complete-action p,
+:root[data-theme="light"] .appointments-empty p {
+  color: #5e6f61;
+}
+
+:root[data-theme="light"] .service-booking-dialog {
+  border-color: #d0e1d2;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(86, 207, 111, .12), transparent 44%),
+    #fff;
+  box-shadow: 0 24px 70px rgba(27, 57, 34, .2);
+}
+
+:root[data-theme="light"] .service-booking-dialog > h2,
+:root[data-theme="light"] .service-booking-success h2 {
+  color: #19271d;
+}
+
+:root[data-theme="light"] .service-booking-intro,
+:root[data-theme="light"] .service-booking-success > p:not(.services-eyebrow),
+:root[data-theme="light"] .service-booking-form label,
+:root[data-theme="light"] .appointment-actions > label {
+  color: #3d4d40;
+}
+
+:root[data-theme="light"] .service-booking-close,
+:root[data-theme="light"] .service-booking-secondary,
+:root[data-theme="light"] .appointments-empty-icon {
+  border-color: #d5e2d6;
+  background: #f3f8f3;
+  color: #31523a;
+}
+
+:root[data-theme="light"] .service-booking-form input,
+:root[data-theme="light"] .service-booking-form select,
+:root[data-theme="light"] .service-booking-form textarea,
+:root[data-theme="light"] .appointment-actions input {
+  border-color: #d5e2d6;
+  background: #fff;
+  color: #19271d;
+}
+
+:root[data-theme="light"] .service-booking-location,
+:root[data-theme="light"] .service-booking-estimate,
+:root[data-theme="light"] .service-booking-payment,
+:root[data-theme="light"] .service-booking-success .service-cleaning-inclusion,
+:root[data-theme="light"] .appointment-inclusion {
+  border-color: #cfe5d2;
+  background: #f0f8f1;
+}
+
+:root[data-theme="light"] .service-booking-location strong,
+:root[data-theme="light"] .service-booking-payment strong,
+:root[data-theme="light"] .service-booking-success dd,
+:root[data-theme="light"] .appointment-details-grid strong,
+:root[data-theme="light"] .appointment-price-row strong {
+  color: #243b29;
+}
+
+:root[data-theme="light"] .service-booking-location span,
+:root[data-theme="light"] .service-booking-estimate > strong,
+:root[data-theme="light"] .service-booking-payment span,
+:root[data-theme="light"] .appointment-inclusion {
+  color: #247d3a;
+}
+
+:root[data-theme="light"] .service-booking-location small,
+:root[data-theme="light"] .service-booking-estimate small,
+:root[data-theme="light"] .service-booking-disclaimer,
+:root[data-theme="light"] .service-booking-availability-message,
+:root[data-theme="light"] .service-booking-success dt,
+:root[data-theme="light"] .appointment-detail-label,
+:root[data-theme="light"] .appointment-actions small {
+  color: #68776a;
+}
+
+:root[data-theme="light"] .service-booking-availability-message.error {
+  color: #a63e47;
+}
+
+:root[data-theme="light"] .service-booking-availability-message.error button {
+  border-color: #efcaca;
+  background: #fff5f5;
+}
+
+:root[data-theme="light"] .service-booking-no-slots {
+  color: #755718;
+}
+
+:root[data-theme="light"] .service-booking-success dl,
+:root[data-theme="light"] .service-booking-success dl > div,
+:root[data-theme="light"] .appointment-card-header,
+:root[data-theme="light"] .appointment-details-grid,
+:root[data-theme="light"] .appointment-price-row,
+:root[data-theme="light"] .appointment-actions {
+  border-color: #e2ece3;
+}
+
+:root[data-theme="light"] .appointment-status {
+  border-color: #d5e2d6;
+  background: #f3f8f3;
+  color: #3d4d40;
+}
+
+:root[data-theme="light"] .appointment-status.requested {
+  border-color: #f0dfb8;
+  background: #fff8e6;
+  color: #755718;
+}
+
+:root[data-theme="light"] .appointment-status.confirmed {
+  border-color: #cce6d0;
+  background: #eff9f0;
+  color: #28743a;
+}
+
+:root[data-theme="light"] .appointment-status.declined {
+  border-color: #efcaca;
+  background: #fff5f5;
+  color: #a63e47;
+}
+
+:root[data-theme="light"] .appointment-status.completed {
+  border-color: #cbdce8;
+  background: #f0f6fa;
+  color: #35617e;
+}
+
 :root[data-theme="light"] .storefront-eyebrow,
 :root[data-theme="light"] .store-product-brand {
   color: #247d3a;

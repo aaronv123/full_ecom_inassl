@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import nodemailer from "nodemailer";
 import Customer from "../models/customers.js";
 import Order from "../models/orders.js";
+import Appointment from "../models/appointments.js";
 import Product from "../models/products.js";
 import Session from "../models/sessions.js";
 import User from "../models/users.js";
@@ -72,6 +73,7 @@ export async function registerUser(req, res, next) {
         fullName: user.fullName,
         email: user.email,
         storeName: user.storeName,
+        avatarId: user.avatarId || "default",
         role: user.role,
       },
     });
@@ -122,6 +124,7 @@ export async function signIn(req, res, next) {
         fullName: user.fullName,
         email: user.email,
         storeName: user.storeName,
+        avatarId: user.avatarId || "default",
         role: user.role,
       },
     });
@@ -266,6 +269,8 @@ export function getCurrentUser(req, res) {
     fullName: req.user.fullName,
     email: req.user.email,
     storeName: req.user.storeName,
+    serviceLocation: req.user.serviceLocation || "",
+    avatarId: req.user.avatarId || "default",
     role: req.user.role,
   });
 }
@@ -277,6 +282,9 @@ export async function updateProfile(req, res, next) {
   if (req.user.role === "Customer" && body.storeName !== undefined) {
     return res.status(400).json({ message: "Customer accounts do not have a store name." });
   }
+  if (req.user.role === "Customer" && body.serviceLocation !== undefined) {
+    return res.status(400).json({ message: "Customer accounts do not have a service location." });
+  }
 
   for (const field of ["fullName", "email", "storeName"]) {
     if (body[field] === undefined) continue;
@@ -284,6 +292,27 @@ export async function updateProfile(req, res, next) {
       return res.status(400).json({ message: `${field} must be a non-empty string.` });
     }
     updates[field] = body[field].trim();
+  }
+
+  if (body.serviceLocation !== undefined) {
+    if (
+      req.user.role === "Customer" ||
+      typeof body.serviceLocation !== "string" ||
+      body.serviceLocation.trim().length > 250
+    ) {
+      return res.status(400).json({
+        message: "Service location must be a seller address of 250 characters or fewer.",
+      });
+    }
+    updates.serviceLocation = body.serviceLocation.trim();
+  }
+
+  if (body.avatarId !== undefined) {
+    const validAvatarIds = User.schema.path("avatarId").enumValues;
+    if (typeof body.avatarId !== "string" || !validAvatarIds.includes(body.avatarId)) {
+      return res.status(400).json({ message: "Choose a valid profile avatar." });
+    }
+    updates.avatarId = body.avatarId;
   }
 
   if (Object.keys(updates).length === 0) {
@@ -294,7 +323,7 @@ export async function updateProfile(req, res, next) {
     const user = await User.findByIdAndUpdate(req.user._id, updates, {
       new: true,
       runValidators: true,
-    }).select("fullName email storeName role");
+    }).select("fullName email storeName serviceLocation avatarId role");
     if (!user) return res.status(404).json({ message: "Account not found." });
 
     res.json({
@@ -302,6 +331,8 @@ export async function updateProfile(req, res, next) {
       fullName: user.fullName,
       email: user.email,
       storeName: user.storeName,
+      serviceLocation: user.serviceLocation || "",
+      avatarId: user.avatarId || "default",
       role: user.role,
     });
   } catch (error) {
@@ -355,7 +386,10 @@ export async function deleteAccount(req, res, next) {
       }
     }
 
-    await Order.deleteMany({ $or: [{ owner: user._id }, { buyer: user._id }] });
+    await Promise.all([
+      Appointment.deleteMany({ $or: [{ customer: user._id }, { seller: user._id }] }),
+      Order.deleteMany({ $or: [{ owner: user._id }, { buyer: user._id }] }),
+    ]);
     await Product.deleteMany({ owner: user._id });
     await Customer.deleteMany({ owner: user._id });
     await Session.deleteMany({ user: user._id });

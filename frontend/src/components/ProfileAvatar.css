@@ -1,0 +1,39 @@
+.profile-avatar-art {
+  width: 52px;
+  height: 52px;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(152, 207, 126, .68);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(84, 241, 125, .24), transparent 55%),
+    linear-gradient(145deg, #173522, #07120b 78%);
+  box-shadow: inset 0 0 0 3px rgba(2, 8, 4, .45), 0 0 14px rgba(48, 202, 83, .12);
+}
+.profile-avatar-art svg {
+  display: block;
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: #b6e783;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.profile-avatar-art--default svg { stroke: #a7c7a6; }
+.profile-avatar-art--verdant-warden svg { stroke: #93e8a0; }
+.profile-avatar-art--stormforged svg { stroke: #e4ce81; }
+.profile-avatar-art--lumen-aegis svg { stroke: #f0d98a; }
+.profile-avatar-art--cipher-guardian svg { stroke: #8ce2b3; }
+.profile-avatar-art--account {
+  width: 23px;
+  height: 23px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.profile-avatar-art--account svg { width: 100%; height: 100%; }

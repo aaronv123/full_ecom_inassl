@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
+import ProfileAvatar from "../components/ProfileAvatar.jsx";
+import { profileAvatars, profileAvatarChoices } from "../components/profileAvatars.js";
 import "./profilesetting.css";
 
-const emptyProfile = { fullName: "", email: "", role: "Store administrator" };
+const emptyProfile = {
+  fullName: "",
+  email: "",
+  role: "Store administrator",
+  avatarId: "default",
+};
 
 function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
   const [profile, setProfile] = useState(emptyProfile);
@@ -60,7 +67,9 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
         body: {
           fullName: profile.fullName,
           email: profile.email,
+          avatarId: profile.avatarId || "default",
           ...(profile.role !== "Customer" ? { storeName: profile.storeName } : {}),
+          ...(profile.role !== "Customer" ? { serviceLocation: profile.serviceLocation || "" } : {}),
         },
       });
       setProfile(updatedProfile);
@@ -102,9 +111,7 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
 
       <section className="profile-settings-card">
         <div className="profile-settings-heading">
-          <div className="profile-avatar" aria-hidden="true">
-            {profile.fullName?.trim().charAt(0).toUpperCase() || "S"}
-          </div>
+          <ProfileAvatar avatarId={profile.avatarId} />
           <div>
             <h2>Personal information</h2>
             <p>Update the details associated with your account.</p>
@@ -118,6 +125,31 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
               <input type="text" value={profile.id || ""} readOnly />
             </label>
           )}
+          <fieldset className="profile-avatar-picker" disabled={loading || saving}>
+            <legend>Profile portrait</legend>
+            <p>Choose a profile portrait featuring a hero inspired by emerald and gold.</p>
+            <div className="profile-avatar-options">
+              {profileAvatarChoices.map((avatar) => (
+                <button
+                  type="button"
+                  key={avatar.id}
+                  className={`profile-avatar-option${(profile.avatarId || "default") === avatar.id ? " selected" : ""}`}
+                  aria-pressed={(profile.avatarId || "default") === avatar.id}
+                  onClick={() => {
+                    setProfile((current) => ({ ...current, avatarId: avatar.id }));
+                    setMessage("");
+                    setError("");
+                  }}
+                >
+                  <ProfileAvatar avatarId={avatar.id} />
+                  <span>{avatar.name}</span>
+                  {(profile.avatarId || "default") === avatar.id && (
+                    <small>Selected</small>
+                  )}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <label>
             {profile.role === "Customer" ? "Full name" : "Admin user"}
             <input
@@ -146,6 +178,24 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
                 disabled={loading || saving}
                 required
               />
+            </label>
+          )}
+          {profile.role !== "Customer" && (
+            <label className="profile-service-location-field">
+              Service location
+              <input
+                name="serviceLocation"
+                type="text"
+                placeholder="Address customers should visit"
+                autoComplete="street-address"
+                maxLength={250}
+                value={profile.serviceLocation || ""}
+                onChange={handleChange}
+                disabled={loading || saving}
+              />
+              <small>
+                Customers can book in-person appointments here. Sellers without a location won’t appear in the booking list.
+              </small>
             </label>
           )}
           <label>
@@ -205,6 +255,12 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
             <p>Save these updated account details?</p>
             <dl className="profile-change-summary">
               <div>
+                <dt>Profile portrait</dt>
+                <dd>
+                  {profileAvatars.find((avatar) => avatar.id === profile.avatarId)?.name || "Classic"}
+                </dd>
+              </div>
+              <div>
                 <dt>{profile.role === "Customer" ? "Full name" : "Admin user"}</dt>
                 <dd>{profile.fullName}</dd>
               </div>
@@ -212,6 +268,12 @@ function Profilesetting({ onProfileUpdated, onAccountDeleted }) {
                 <div>
                   <dt>Store name</dt>
                   <dd>{profile.storeName}</dd>
+                </div>
+              )}
+              {profile.role !== "Customer" && (
+                <div>
+                  <dt>Service location</dt>
+                  <dd>{profile.serviceLocation || "Not set"}</dd>
                 </div>
               )}
               <div>

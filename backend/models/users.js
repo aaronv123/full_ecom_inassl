@@ -11,6 +11,23 @@ const userSchema = new mongoose.Schema(
         return this.role !== "Customer";
       },
     },
+    serviceLocation: { type: String, trim: true, maxlength: 250, default: "" },
+    avatarId: {
+      type: String,
+      enum: [
+        "default",
+        "emerald-sentinel",
+        "verdant-warden",
+        "stormforged",
+        "lumen-aegis",
+        "cipher-guardian",
+        "nightstar",
+        "crownfire",
+        "astral-scribe",
+        "vanguard-vale",
+      ],
+      default: "default",
+    },
     role: {
       type: String,
       enum: ["Customer", "Seller", "Store administrator"],
