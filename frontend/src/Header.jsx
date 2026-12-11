@@ -17,14 +17,20 @@ function Header({ active, onNavigate, user, cartCount = 0 }) {
 
   return (
     <header className="top-nav">
-      <div className="logo">
+      <button
+        type="button"
+        className="logo"
+        aria-label="Shopbyte home"
+        onClick={() => onNavigate(user ? (user.role === "Customer" ? "Products" : "Dashboard") : "Home")}
+      >
         <img src={shopbyteLogo} alt="Shopbyte" />
-      </div>
+      </button>
       <nav aria-label="Main navigation">
         {visibleNavItems.map((item) => (
           <button
             key={item}
             className={active === item ? "active" : ""}
+            aria-current={active === item ? "page" : undefined}
             onClick={() => onNavigate(item)}
           >
             {item === "Cart" ? (

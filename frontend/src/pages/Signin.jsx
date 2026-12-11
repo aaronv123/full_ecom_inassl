@@ -1,8 +1,9 @@
 import { useState } from "react";
+import PasswordField from "../components/PasswordField.jsx";
 import "./Signin.css";
 import shopbyteLogo from "../assets/shopbytelogo.svg";
 
-function Signin({ onNavigate, onLogin }) {
+function Signin({ onNavigate, onLogin, notice }) {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -87,14 +88,17 @@ function Signin({ onNavigate, onLogin }) {
 
             <div className="signin-password-label">
               <label htmlFor="signin-password">Password</label>
-              <button type="button" className="signin-text-button">
+              <button
+                type="button"
+                className="signin-text-button"
+                onClick={() => onNavigate("Forgot password")}
+              >
                 Forgot password?
               </button>
             </div>
-            <input
+            <PasswordField
               id="signin-password"
               name="password"
-              type="password"
               placeholder="Enter your password"
               autoComplete="current-password"
               required
@@ -105,6 +109,7 @@ function Signin({ onNavigate, onLogin }) {
               <span>Remember me</span>
             </label>
 
+            {notice && <p className="signin-info" role="status">{notice}</p>}
             {error && <p className="signin-error" role="alert">{error}</p>}
             <button className="signin-submit" type="submit" disabled={submitting}>
               {submitting ? "Signing in..." : "Sign in"}
@@ -123,7 +128,14 @@ function Signin({ onNavigate, onLogin }) {
             </button>
           </p>
           <p className="signin-terms">
-            By continuing, you agree to Shopbyte&apos;s terms and privacy policy.
+            By continuing, you agree to Shopbyte&apos;s{" "}
+            <button type="button" className="signin-text-button" onClick={() => onNavigate("Terms")}>
+              terms
+            </button>{" "}
+            and{" "}
+            <button type="button" className="signin-text-button" onClick={() => onNavigate("Privacy")}>
+              privacy policy
+            </button>.
           </p>
         </div>
       </section>

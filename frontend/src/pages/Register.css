@@ -4,16 +4,27 @@
 .register-form > label { margin-top: 12px; }
 .register-form > input,
 .register-form > select {
-  height: 39px;
+  min-height: 44px;
   border: 1px solid #e1e5de;
   border-radius: 6px;
   outline: none;
   background: #fff;
   color: #262927;
   padding: 0 12px;
-  font-size: 11px;
+  font-size: 14px;
+}
+.register-form > .password-field > input {
+  min-height: 44px;
+  border: 1px solid #e1e5de;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: #262927;
+  padding: 0 46px 0 12px;
+  font-size: 14px;
 }
 .register-form > input:focus,
+.register-form > .password-field > input:focus,
 .register-form > select:focus {
   border-color: #7950c9;
   box-shadow: 0 0 0 3px rgba(121, 80, 201, .12);

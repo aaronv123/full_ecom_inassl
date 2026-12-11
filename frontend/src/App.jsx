@@ -12,6 +12,82 @@ import Profilesetting from "./pages/Profilesetting.jsx";
 import Cart from "./pages/Cart.jsx";
 import CustomerOrders from "./pages/CustomerOrders.jsx";
 import CustomerProducts from "./pages/CustomerProducts.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
+import LegalInfo from "./pages/LegalInfo.jsx";
+
+const pageRoutes = {
+  "Sign in": "/",
+  Register: "/register",
+  "Forgot password": "/forgot-password",
+  "Reset password": "/reset-password",
+  Terms: "/terms",
+  Privacy: "/privacy",
+  Home: "/home",
+  Dashboard: "/dashboard",
+  Inventory: "/inventory",
+  Customers: "/customers",
+  Analytics: "/analytics",
+  Orders: "/orders",
+  Products: "/products",
+  Services: "/services",
+  Cart: "/cart",
+  "My orders": "/my-orders",
+  Profile: "/profile",
+};
+
+const routePages = Object.fromEntries(
+  Object.entries(pageRoutes).map(([page, path]) => [path, page])
+);
+routePages["/signin"] = "Sign in";
+
+const protectedPages = new Set([
+  "Dashboard",
+  "Products",
+  "Inventory",
+  "Services",
+  "Customers",
+  "Analytics",
+  "Orders",
+  "Cart",
+  "My orders",
+  "Profile",
+]);
+const customerPages = new Set(["Products", "Services", "Cart", "My orders", "Profile"]);
+const sellerPages = new Set([
+  "Dashboard",
+  "Inventory",
+  "Customers",
+  "Analytics",
+  "Orders",
+  "Profile",
+]);
+
+function pageFromLocation() {
+  return routePages[window.location.pathname] || "Not found";
+}
+
+function defaultPageForUser(user) {
+  return user?.role === "Customer" ? "Products" : "Dashboard";
+}
+
+function resolvePage(page, user, token) {
+  if (protectedPages.has(page) && !token) return "Sign in";
+  if (user && page === "Sign in") return defaultPageForUser(user);
+  if (user && page === "Home") return defaultPageForUser(user);
+  if (user && protectedPages.has(page)) {
+    const allowedPages = user.role === "Customer" ? customerPages : sellerPages;
+    if (!allowedPages.has(page)) return defaultPageForUser(user);
+  }
+  return page;
+}
+
+function syncBrowserPath(page, replace = false) {
+  const path = pageRoutes[page];
+  if (!path || window.location.pathname === path) return;
+  const method = replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", path);
+}
 
 function getSavedCart(userId) {
   try {
@@ -34,11 +110,12 @@ function getSavedCart(userId) {
 }
 
 function App() {
-  const [active, setActive] = useState("Sign in");
+  const [active, setActive] = useState(pageFromLocation);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [sessionError, setSessionError] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
   const [cart, setCart] = useState([]);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +125,10 @@ function App() {
 
     async function restoreSession() {
       if (!token) {
+        const requestedPage = pageFromLocation();
+        const nextPage = resolvePage(requestedPage, null, null);
+        setActive(nextPage);
+        syncBrowserPath(nextPage, true);
         setSessionChecked(true);
         return;
       }
@@ -61,6 +142,8 @@ function App() {
       } catch {
         if (!cancelled) {
           setSessionError("Could not verify the saved session. Check that the API server is running.");
+          setActive("Sign in");
+          syncBrowserPath("Sign in", true);
         }
         return;
       }
@@ -70,10 +153,16 @@ function App() {
         window.localStorage.removeItem("shopbyte-user");
         window.sessionStorage.removeItem("shopbyte-token");
         window.sessionStorage.removeItem("shopbyte-user");
+        setActive("Sign in");
+        syncBrowserPath("Sign in", true);
         return;
       }
       if (!response.ok) {
-        if (!cancelled) setSessionError("Could not verify the saved session.");
+        if (!cancelled) {
+          setSessionError("Could not verify the saved session.");
+          setActive("Sign in");
+          syncBrowserPath("Sign in", true);
+        }
         return;
       }
 
@@ -81,7 +170,10 @@ function App() {
       if (!cancelled) {
         setCurrentUser(user);
         setCart(getSavedCart(user.id));
-        setActive(user.role === "Customer" ? "Products" : "Dashboard");
+        const requestedPage = pageFromLocation();
+        const nextPage = resolvePage(requestedPage, user, token);
+        setActive(nextPage);
+        syncBrowserPath(nextPage, true);
       }
     }
 
@@ -90,6 +182,8 @@ function App() {
         if (!cancelled) {
           console.error("Could not restore the saved session.", error);
           setSessionError("Could not verify the saved session.");
+          setActive("Sign in");
+          syncBrowserPath("Sign in", true);
         }
       })
       .finally(() => {
@@ -101,6 +195,22 @@ function App() {
   }, []);
 
   useEffect(() => {
+    function handlePopState() {
+      if (!sessionChecked) return;
+      const token =
+        window.localStorage.getItem("shopbyte-token") ||
+        window.sessionStorage.getItem("shopbyte-token");
+      const requestedPage = pageFromLocation();
+      const nextPage = resolvePage(requestedPage, currentUser, token);
+      setActive(nextPage);
+      syncBrowserPath(nextPage, true);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [currentUser, sessionChecked]);
+
+  useEffect(() => {
     function handleExpiredSession() {
       window.localStorage.removeItem("shopbyte-token");
       window.localStorage.removeItem("shopbyte-user");
@@ -109,6 +219,7 @@ function App() {
       setCurrentUser(null);
       setCart([]);
       setActive("Sign in");
+      syncBrowserPath("Sign in", true);
     }
 
     window.addEventListener("shopbyte-session-expired", handleExpiredSession);
@@ -117,33 +228,26 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    let timeout;
+    function handleNotice(event) {
+      if (typeof event.detail !== "string" || !event.detail) return;
+      setNotice(event.detail);
+      window.clearTimeout(timeout);
+      timeout = window.setTimeout(() => setNotice(""), 3500);
+    }
+
+    window.addEventListener("shopbyte-notice", handleNotice);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("shopbyte-notice", handleNotice);
+    };
+  }, []);
+
   function handleNavigate(page) {
-    const protectedPages = [
-      "Dashboard",
-      "Products",
-      "Inventory",
-      "Services",
-      "Customers",
-      "Analytics",
-      "Orders",
-      "Cart",
-      "My orders",
-      "Profile",
-    ];
-    const token =
+    let token =
       window.localStorage.getItem("shopbyte-token") ||
       window.sessionStorage.getItem("shopbyte-token");
-    if (protectedPages.includes(page) && !token) {
-      setActive("Sign in");
-      return;
-    }
-    const customerPages = ["Products", "Services", "Cart", "My orders", "Profile"];
-    const sellerPages = ["Dashboard", "Inventory", "Customers", "Analytics", "Orders", "Profile"];
-    const allowedPages = currentUser?.role === "Customer" ? customerPages : sellerPages;
-    if (currentUser && page !== "Sign in" && !allowedPages.includes(page)) {
-      setActive(currentUser.role === "Customer" ? "Products" : "Dashboard");
-      return;
-    }
 
     if (page === "Sign in") {
       if (token) {
@@ -162,14 +266,19 @@ function App() {
       window.sessionStorage.removeItem("shopbyte-user");
       setCurrentUser(null);
       setCart([]);
+      token = null;
     }
-    setActive(page);
+    const nextPage = resolvePage(page, page === "Sign in" ? null : currentUser, token);
+    setActive(nextPage);
+    syncBrowserPath(nextPage);
   }
 
   function handleLogin(user) {
     setCurrentUser(user);
     setCart(getSavedCart(user.id));
-    setActive(user.role === "Customer" ? "Products" : "Dashboard");
+    const page = defaultPageForUser(user);
+    setActive(page);
+    syncBrowserPath(page);
   }
 
   function saveCart(nextCart) {
@@ -192,6 +301,9 @@ function App() {
         )
       : [...cart, { product, quantity: 1 }];
     saveCart(nextCart);
+    window.dispatchEvent(
+      new CustomEvent("shopbyte-notice", { detail: `${product.name} added to cart.` })
+    );
   }
 
   function handleAccountDeleted() {
@@ -205,18 +317,51 @@ function App() {
     setCurrentUser(null);
     setCart([]);
     setActive("Sign in");
+    syncBrowserPath("Sign in", true);
   }
 
   if (!sessionChecked) {
-    return <main className="signin-page"><p>Checking your session…</p></main>;
+    return (
+      <main className="signin-page" aria-busy="true">
+        <p className="session-loader"><span /> Checking your saved session…</p>
+      </main>
+    );
   }
 
   if (active === "Sign in") {
-    return <Signin onNavigate={handleNavigate} onLogin={handleLogin} />;
+    return <Signin onNavigate={handleNavigate} onLogin={handleLogin} notice={sessionError} />;
   }
 
   if (active === "Register") {
     return <Register onNavigate={handleNavigate} />;
+  }
+
+  if (active === "Forgot password") {
+    return <ForgotPassword onNavigate={handleNavigate} />;
+  }
+
+  if (active === "Reset password") {
+    return <ResetPassword onNavigate={handleNavigate} />;
+  }
+
+  if (active === "Terms" || active === "Privacy") {
+    return <LegalInfo page={active} onNavigate={handleNavigate} />;
+  }
+
+  if (active === "Not found") {
+    return (
+      <main className="signin-page">
+        <section className="signin-card auth-single-card">
+          <div className="signin-form-wrap">
+            <h1>Page not found</h1>
+            <p className="signin-form-heading">That page doesn&apos;t exist or may have moved.</p>
+            <button className="signin-submit" onClick={() => handleNavigate(currentUser ? defaultPageForUser(currentUser) : "Sign in")}>
+              Return to Shopbyte
+            </button>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -229,6 +374,14 @@ function App() {
       />
 
       <main>
+        {notice && (
+          <div className="app-toast" role="status">
+            <span>{notice}</span>
+            <button type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}>
+              ×
+            </button>
+          </div>
+        )}
         {sessionError && <p className="signin-error" role="alert">{sessionError}</p>}
         {active === "Dashboard" && <Dashboard onNavigate={handleNavigate} />}
         {active === "Products" && currentUser?.role === "Customer" && (
