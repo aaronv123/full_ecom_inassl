@@ -43,6 +43,13 @@ textarea:focus-visible {
 }
 button:disabled { cursor: not-allowed; }
 #root { min-height: 100vh; overflow-x: clip; }
+.shop-shell,
+.app-page-with-footer { min-height: 100vh; display: flex; flex-direction: column; }
+.shop-main,
+.app-page-with-footer > .signin-page,
+.app-page-with-footer > .legal-page { flex: 1; }
+.app-page-with-footer > .signin-page { min-height: 0; }
+.app-page-with-footer > .legal-page { min-height: 0; }
 
 .app-page-transition {
   animation: ui-page-slide .22s ease-out;
