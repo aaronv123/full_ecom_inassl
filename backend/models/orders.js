@@ -84,6 +84,16 @@ const orderSchema = new mongoose.Schema(
         return Boolean(this.buyer);
       },
     },
+    shippingFee: { type: Number, min: 0, default: 0 },
+    shippingCarrier: { type: String, trim: true, maxlength: 80, default: "" },
+    trackingNumber: { type: String, trim: true, maxlength: 100, default: "" },
+    trackingUrl: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      match: /^(https:\/\/\S+)?$/i,
+      default: "",
+    },
     cancellationRequestedAt: { type: Date },
     cancellationRequestStatus: {
       type: String,

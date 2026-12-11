@@ -9,6 +9,30 @@ import "../components/Crud.css";
 import "./Orders.css";
 
 const statuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
+const shippingFields = [
+  {
+    name: "shippingCarrier",
+    label: "Shipping carrier",
+    placeholder: "e.g. LBC or J&T Express",
+    required: false,
+    maxLength: 80,
+  },
+  {
+    name: "trackingNumber",
+    label: "Tracking number",
+    placeholder: "Enter the tracking number",
+    required: false,
+    maxLength: 100,
+  },
+  {
+    name: "trackingUrl",
+    label: "Tracking link (HTTPS)",
+    type: "url",
+    placeholder: "https://carrier.example/track",
+    required: false,
+    maxLength: 2048,
+  },
+];
 
 function Orders() {
   const { formatMoney } = useCurrency();
@@ -27,7 +51,9 @@ function Orders() {
   const { items: products, loading: productsLoading, error: productsError } =
     useCrudResource("/api/products");
   const [dialogOrder, setDialogOrder] = useState(undefined);
+  const [shippingDialogOrder, setShippingDialogOrder] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [shippingSaving, setShippingSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [respondingCancellationId, setRespondingCancellationId] = useState("");
 
@@ -98,6 +124,19 @@ function Orders() {
       setError(saveError.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function saveShippingDetails(values) {
+    setShippingSaving(true);
+    setError("");
+    try {
+      await update(shippingDialogOrder._id, values);
+      setShippingDialogOrder(null);
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setShippingSaving(false);
     }
   }
 
@@ -212,7 +251,12 @@ function Orders() {
                     : `${order.product?.name || "Unavailable"} × ${order.quantity}`}
                 </span>
                 <span>{formatTimestamp(order.createdAt)}</span>
-                <span>{formatMoney(order.total)}</span>
+                <span>
+                  {formatMoney(order.total)}
+                  {order.shippingFee > 0 && (
+                    <small>Includes {formatMoney(order.shippingFee)} shipping</small>
+                  )}
+                </span>
                 <span className={`status ${order.status.toLowerCase().replace(/\s+/g, "-")}`}>
                   {order.status}
                   {order.cancellationRequestStatus === "Pending" && (
@@ -250,6 +294,13 @@ function Orders() {
                         <button onClick={() => setDialogOrder(order)}>Edit</button>
                       )}
                       <button
+                        type="button"
+                        onClick={() => setShippingDialogOrder(order)}
+                        aria-label={`Add tracking details for order ${order._id.slice(-6)}`}
+                      >
+                        Tracking
+                      </button>
+                      <button
                         className="delete"
                         onClick={() => deleteOrder(order)}
                         disabled={order.inventoryReserved}
@@ -279,6 +330,16 @@ function Orders() {
           onSave={saveOrder}
           onClose={() => setDialogOrder(undefined)}
           saving={saving}
+        />
+      )}
+      {shippingDialogOrder && (
+        <CrudDialog
+          title="Shipping and tracking details"
+          fields={shippingFields}
+          initialValue={shippingDialogOrder}
+          onSave={saveShippingDetails}
+          onClose={() => setShippingDialogOrder(null)}
+          saving={shippingSaving}
         />
       )}
     </div>

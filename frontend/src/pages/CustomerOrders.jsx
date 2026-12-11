@@ -125,7 +125,25 @@ function CustomerOrders() {
                   <span>{formatMoney(item.unitPrice * item.quantity)}</span>
                 </div>
               ))}
+              {order.shippingFee > 0 && (
+                <div>
+                  <span>Shipping</span>
+                  <span>{formatMoney(order.shippingFee)}</span>
+                </div>
+              )}
             </div>
+            {(order.shippingCarrier || order.trackingNumber || order.trackingUrl) && (
+              <p className="customer-order-tracking">
+                <strong>Tracking:</strong>
+                {order.shippingCarrier && <span>{order.shippingCarrier}</span>}
+                {order.trackingNumber && <span>{order.trackingNumber}</span>}
+                {order.trackingUrl && (
+                  <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
+                    Track shipment
+                  </a>
+                )}
+              </p>
+            )}
             <footer>
               <span>Order total</span>
               <strong>{formatMoney(order.total)}</strong>

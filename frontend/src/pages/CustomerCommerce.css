@@ -255,6 +255,8 @@
 }
 .customer-order-products { display: grid; gap: 8px; border-top: 1px solid #203125; padding: 12px 0; }
 .customer-order-products > div { display: flex; justify-content: space-between; gap: 12px; color: #d3ddd5; font-size: 11px; }
+.customer-order-tracking { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; color: #bbc8be; font-size: 10px; }
+.customer-order-tracking a { color: #8be69a; }
 .customer-order-card > footer { border-top: 1px solid #203125; padding-top: 12px; color: #bbc8be; font-size: 11px; }
 .customer-confirm-delivery {
   min-height: 36px;

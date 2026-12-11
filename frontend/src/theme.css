@@ -1574,9 +1574,12 @@ textarea:focus-visible {
 :root[data-theme="light"] .customer-cart-summary p,
 :root[data-theme="light"] .customer-order-seller,
 :root[data-theme="light"] .customer-order-products > div,
+:root[data-theme="light"] .customer-order-tracking,
 :root[data-theme="light"] .customer-order-card > footer {
   color: #5e6f61;
 }
+
+:root[data-theme="light"] .customer-order-tracking a { color: #28743a; }
 
 :root[data-theme="light"] .customer-cart-item + .customer-cart-item,
 :root[data-theme="light"] .customer-order-products,

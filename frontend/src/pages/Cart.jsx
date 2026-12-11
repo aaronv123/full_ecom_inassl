@@ -2,8 +2,11 @@ import { useState } from "react";
 import { apiRequest } from "../api.js";
 import dellLaptop from "../assets/dell-xps-13.avif";
 import { useCurrency } from "../contexts/useCurrency.js";
+import { USD_TO_PHP_RATE } from "../utils/currency.js";
 import { getCartQuantityLimit } from "../utils/cartQuantityLimit.js";
 import "./CustomerCommerce.css";
+
+const SHIPPING_FEE_PHP = 250;
 
 function Cart({ items, onCartChange, onOrderPlaced, user }) {
   const { formatMoney } = useCurrency();
@@ -23,10 +26,17 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
     paymentMethod: "Cash on delivery",
   });
 
-  const total = items.reduce(
+  const subtotal = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
+  const sellerCount = new Set(
+    items.map(({ product }) =>
+      String(product.owner?._id || product.owner?.id || product.owner || "unknown")
+    )
+  ).size;
+  const shippingFee = (SHIPPING_FEE_PHP / USD_TO_PHP_RATE) * sellerCount;
+  const total = subtotal + shippingFee;
   const stockLimitExceeded = items.some(
     ({ product, quantity }) => quantity > getCartQuantityLimit(product.stock)
   );
@@ -266,11 +276,19 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
               <span>Items</span>
               <strong>{items.reduce((sum, item) => sum + item.quantity, 0)}</strong>
             </div>
+            <div>
+              <span>Subtotal</span>
+              <strong>{formatMoney(subtotal)}</strong>
+            </div>
+            <div>
+              <span>Shipping ({sellerCount} seller{sellerCount === 1 ? "" : "s"})</span>
+              <strong>{formatMoney(shippingFee)}</strong>
+            </div>
             <div className="customer-cart-total">
               <span>Total</span>
               <strong>{formatMoney(total)}</strong>
             </div>
-            <p>Placing this order reserves available stock. Payment is arranged on delivery.</p>
+            <p>Shipping is ₱250 per seller shipment. Placing this order reserves available stock; payment is arranged on delivery.</p>
             {stockLimitExceeded && (
               <p className="customer-commerce-message error" role="alert">
                 Reduce quantities to match available stock, or remove unavailable items.
@@ -328,11 +346,19 @@ function Cart({ items, onCartChange, onOrderPlaced, user }) {
               <span>Items</span>
               <strong>{items.reduce((sum, item) => sum + item.quantity, 0)}</strong>
             </div>
+            <div>
+              <span>Subtotal</span>
+              <strong>{formatMoney(subtotal)}</strong>
+            </div>
+            <div>
+              <span>Shipping ({sellerCount} seller{sellerCount === 1 ? "" : "s"})</span>
+              <strong>{formatMoney(shippingFee)}</strong>
+            </div>
             <div className="customer-cart-total">
               <span>Total</span>
               <strong>{formatMoney(total)}</strong>
             </div>
-            <p>Review your order, then add delivery details at checkout.</p>
+            <p>Shipping is ₱250 per seller shipment. Review your order, then add delivery details at checkout.</p>
             <button type="button" onClick={() => setCheckingOut(true)}>
               Proceed to checkout
             </button>

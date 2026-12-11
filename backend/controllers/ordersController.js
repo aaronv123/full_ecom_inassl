@@ -5,6 +5,8 @@ import Product from "../models/products.js";
 
 const allowedStatuses = ["Processing", "Shipped", "Out for delivery", "Delivered", "Cancelled"];
 const finalStatuses = ["Delivered", "Cancelled"];
+const SHIPPING_FEE_PHP = 250;
+const USD_TO_PHP_RATE = 64.07;
 const orderPopulation = [
   { path: "customer", select: "fullName email" },
   { path: "product", select: "name price" },
@@ -15,6 +17,16 @@ const orderPopulation = [
 
 function invalidId(id) {
   return !mongoose.isValidObjectId(id);
+}
+
+function isValidTrackingUrl(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
 }
 
 function getInventoryLines(order) {
@@ -446,14 +458,17 @@ async function createCustomerOrders(req, res, next) {
           });
         }
 
-        const total = Math.round(
-          orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 100
-        ) / 100;
+        const shippingFee = SHIPPING_FEE_PHP / USD_TO_PHP_RATE;
+        const total = Math.round((
+          orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) +
+          shippingFee
+        ) * 100) / 100;
         const order = await Order.create({
           owner: sellerId,
           buyer: req.user._id,
           checkout: checkoutDetails,
           items: orderItems,
+          shippingFee,
           total,
           inventoryTracked: true,
           inventoryReserved: true,
@@ -495,6 +510,50 @@ export async function updateOrder(req, res, next) {
 
   try {
     const body = req.body && typeof req.body === "object" ? req.body : {};
+    const trackingFieldLimits = {
+      shippingCarrier: 80,
+      trackingNumber: 100,
+      trackingUrl: 2048,
+    };
+    const bodyFields = Object.keys(body);
+    if (
+      bodyFields.length > 0 &&
+      bodyFields.every((field) => Object.prototype.hasOwnProperty.call(trackingFieldLimits, field))
+    ) {
+      const shippingDetails = {};
+      for (const field of bodyFields) {
+        const value = body[field];
+        if (typeof value !== "string" || value.trim().length > trackingFieldLimits[field]) {
+          return res.status(400).json({ message: "Enter valid shipping and tracking details." });
+        }
+        shippingDetails[field] = value.trim();
+      }
+      if (!isValidTrackingUrl(shippingDetails.trackingUrl || "")) {
+        return res.status(400).json({ message: "Tracking links must use a valid HTTPS URL." });
+      }
+
+      const currentOrder = await Order.findOne({
+        _id: req.params.id,
+        owner: req.user._id,
+      });
+      if (!currentOrder) return res.status(404).json({ message: "Order not found." });
+      if (finalStatuses.includes(currentOrder.status)) {
+        return res.status(409).json({ message: "Delivered or cancelled orders cannot be changed." });
+      }
+      if (currentOrder.cancellationRequestStatus === "Pending") {
+        return res.status(409).json({
+          message: "Resolve the customer's cancellation request before changing shipping details.",
+        });
+      }
+      const order = await Order.findOneAndUpdate(
+        { _id: req.params.id, owner: req.user._id },
+        { $set: shippingDetails },
+        { new: true, runValidators: true }
+      ).populate(orderPopulation);
+      if (!order) return res.status(404).json({ message: "Order not found." });
+      return res.json(order);
+    }
+
     if (body.status !== undefined && body.customer === undefined &&
       body.product === undefined && body.quantity === undefined) {
       if (!allowedStatuses.includes(body.status)) {
